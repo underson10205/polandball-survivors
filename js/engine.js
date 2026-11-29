@@ -229,6 +229,10 @@ window.PBEngine = (() => {
         areaMult += 0.08 * lvl;
         regenBonus += 0.35 * lvl;
       }
+      if (def.stat === 'projSpeedAndMight') {
+        projSpeedMult += 0.08 * lvl;
+        mightMult += 0.07 * lvl;
+      }
     }
 
     if (p.synergyActive) {
@@ -1287,6 +1291,33 @@ window.PBEngine = (() => {
               hitSet: new Map()
             });
           }
+        }
+        break;
+      }
+
+      case 'rifle': {
+        // Mozambique: Kalashnikov burst rifle & AK-47 Storm!
+        Audio.playSfx('slash');
+        const burstCount = w.evolved ? Math.min(10, ws.count + 4) : ws.count;
+        const spreadStep = w.evolved ? 0.09 : 0.07;
+        for (let i = 0; i < burstCount; i++) {
+          const a = baseAngle + (i - (burstCount - 1) / 2) * spreadStep;
+          pushProjectile({
+            id: state.nextEid++,
+            kind: 'ak47',
+            evolved: w.evolved,
+            owner: p.pid,
+            weapon: w,
+            x: p.x + Math.cos(a) * 20,
+            y: p.y + Math.sin(a) * 20,
+            vx: Math.cos(a) * ws.speed,
+            vy: Math.sin(a) * ws.speed,
+            radius: (w.evolved ? 12 : 9.5) * ws.area,
+            damage: ws.damage,
+            pierce: w.evolved ? 99 : ws.pierce,
+            life: 1.35,
+            hitSet: new Map()
+          });
         }
         break;
       }
@@ -3875,6 +3906,39 @@ window.PBEngine = (() => {
         ctx.fillStyle = pr.evolved ? '#fef9c3' : '#94a3b8';
         ctx.beginPath();
         ctx.arc(-pr.radius * 0.28, -pr.radius * 0.28, pr.radius * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.kind === 'ak47') {
+        const a = Math.atan2(pr.vy, pr.vx);
+        ctx.rotate(a);
+        // Supersonic tracer wake
+        ctx.fillStyle = pr.evolved ? 'rgba(250, 204, 21, 0.45)' : 'rgba(249, 115, 22, 0.4)';
+        ctx.beginPath();
+        ctx.moveTo(-pr.radius * 2.8, 0);
+        ctx.lineTo(-pr.radius * 0.4, -pr.radius * 0.45);
+        ctx.lineTo(-pr.radius * 0.4, pr.radius * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        // High-velocity rifle bullet (copper / gold jacket)
+        ctx.fillStyle = pr.evolved ? '#facc15' : '#ea580c';
+        ctx.strokeStyle = '#1a1d26';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pr.radius * 1.6, 0);
+        ctx.lineTo(pr.radius * 0.5, -pr.radius * 0.65);
+        ctx.lineTo(-pr.radius * 1.2, -pr.radius * 0.65);
+        ctx.lineTo(-pr.radius * 1.2, pr.radius * 0.65);
+        ctx.lineTo(pr.radius * 0.5, pr.radius * 0.65);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Bullet core highlight
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(pr.radius * 1.2, 0);
+        ctx.lineTo(pr.radius * 0.4, -pr.radius * 0.25);
+        ctx.lineTo(-pr.radius * 0.6, -pr.radius * 0.25);
+        ctx.lineTo(-pr.radius * 0.6, pr.radius * 0.25);
+        ctx.lineTo(pr.radius * 0.4, pr.radius * 0.25);
+        ctx.closePath();
         ctx.fill();
       }
       ctx.restore();

@@ -224,6 +224,24 @@ window.PBData = (() => {
       badgeColor: '#dc2626',
       special: '🇨🇭 永世中立だが自衛は容赦しない！',
       levelQuotes: ['🇨🇭 領空侵犯は即撃墜だ！', '🧀 アルプスチーズの盾！', '⌚ 狂いなき時計仕掛けの迎撃！']
+    },
+    {
+      id: 'mozambique',
+      name: 'モザンビーク',
+      en: 'Mozambique',
+      tagline: '国旗に刻まれしカラシニコフの猛火！',
+      lore: '世界で唯一、国旗にAK-47突撃銃とクワと本が刻まれた誇り高きボール！圧倒的な連射弾幕と農耕の持久力で敵を制圧する。',
+      startWeapon: 'ak47',
+      unlockCost: 950,
+      stats: { maxHp: 135, speed: 198, might: 1.15, cooldown: 0.88, area: 1.08, amount: 1, armor: 1, regen: 0.35, magnet: 90, xpMult: 1.10 },
+      passiveDesc: '全武器の発射数 +1 / 攻撃力 +15% / クールダウン -12%',
+      badgeColor: '#007a3d',
+      special: '🔫 国旗のAK-47を見よ！撃ちまくれ！',
+      levelQuotes: [
+        '🔫 カラシニコフの連射速度アップだ！',
+        '🌾 クワを振るい、銃を取れ！',
+        '📖 知識と火力のコンビネーション！'
+      ]
     }
   ];
 
@@ -387,6 +405,16 @@ window.PBData = (() => {
       stat: 'areaAndRegen',
       perLevel: 1,
       evolves: 'caravel'
+    },
+    cashew: {
+      id: 'cashew',
+      name: '黄金カシューナッツ',
+      icon: '🥜',
+      maxLevel: 5,
+      desc: '弾速 +8%/Lv ＆ 攻撃力 +7%/Lv（カラシニコフ進化素材）',
+      stat: 'projSpeedAndMight',
+      perLevel: 1,
+      evolves: 'ak47'
     }
   };
 
@@ -709,6 +737,26 @@ window.PBData = (() => {
         '砲弾サイズ・爆風拡大 ＆ 貫通力 +1',
         'クールダウン短縮 ＆ 威力大幅UP',
         '【MAX】両舷の斉射火力＆爆風が最大強化！'
+      ]
+    },
+    ak47: {
+      id: 'ak47',
+      name: 'カラシニコフ',
+      icon: '🔫',
+      maxLevel: 5,
+      evolvePassive: 'cashew',
+      evolvedName: '解放のAK-47ストーム',
+      evolvedIcon: '💥',
+      evolvedDesc: '黄金の超連射ライフル弾が扇状に嵐のごとく連射され、敵軍を穴だらけに粉砕する！',
+      desc: '最も近い敵へ向かって高速の徹甲ライフル弾をバースト連射！高弾速＆多段ヒット。',
+      color: '#007a3d',
+      type: 'rifle',
+      base: { damage: 18, cooldown: 0.65, count: 3, speed: 720, area: 1.0, pierce: 2 },
+      levelUp: [
+        'バースト連射数 +1 ＆ 威力UP',
+        '貫通力 +1 ＆ クールダウン短縮',
+        'バースト連射数 +1 ＆ 弾速大幅UP',
+        '【MAX】威力・連射数・貫通力が極限強化！'
       ]
     }
   };

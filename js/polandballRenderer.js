@@ -913,6 +913,115 @@ window.PBRenderer = (() => {
         ctx.restore();
         break;
 
+      case 'mozambique':
+        drawFlagCircle(ctx, r, () => {
+          // Horizontal stripes: Green, narrow White, Black, narrow White, Yellow
+          const h = (r * 2) / 3;
+          // Top: Green
+          ctx.fillStyle = '#007a3d';
+          ctx.fillRect(-r, -r, r * 2, h);
+          // Middle band: Black with narrow white borders
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r, -r + h, r * 2, h);
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(-r, -r + h + r * 0.08, r * 2, h - r * 0.16);
+          // Bottom: Yellow
+          ctx.fillStyle = '#fde116';
+          ctx.fillRect(-r, -r + h * 2, r * 2, h);
+
+          // Hoist red triangle (pointing right)
+          ctx.fillStyle = '#d21034';
+          ctx.beginPath();
+          ctx.moveTo(-r, -r);
+          ctx.lineTo(-r * 0.05, 0);
+          ctx.lineTo(-r, r);
+          ctx.closePath();
+          ctx.fill();
+
+          // Yellow star in the triangle
+          const starX = -r * 0.58;
+          const starY = 0;
+          drawStar(ctx, starX, starY, 5, r * 0.28, r * 0.12, '#fde116');
+
+          // White open book
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = Math.max(1, r * 0.04);
+          ctx.beginPath();
+          ctx.moveTo(starX - r * 0.14, starY - r * 0.02);
+          ctx.quadraticCurveTo(starX - r * 0.07, starY - r * 0.08, starX, starY - r * 0.02);
+          ctx.quadraticCurveTo(starX + r * 0.07, starY - r * 0.08, starX + r * 0.14, starY - r * 0.02);
+          ctx.lineTo(starX + r * 0.14, starY + r * 0.14);
+          ctx.quadraticCurveTo(starX + r * 0.07, starY + r * 0.08, starX, starY + r * 0.14);
+          ctx.quadraticCurveTo(starX - r * 0.07, starY + r * 0.08, starX - r * 0.14, starY + r * 0.14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Crossed Hoe & AK-47 on top of book
+          ctx.save();
+          ctx.lineWidth = Math.max(1.4, r * 0.055);
+          ctx.lineCap = 'round';
+          // Hoe handle (brown) & blade (grey) crossing diagonally \
+          ctx.strokeStyle = '#78350f';
+          ctx.beginPath();
+          ctx.moveTo(starX - r * 0.13, starY - r * 0.12);
+          ctx.lineTo(starX + r * 0.13, starY + r * 0.13);
+          ctx.stroke();
+          // Hoe blade
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = Math.max(1.8, r * 0.08);
+          ctx.beginPath();
+          ctx.moveTo(starX - r * 0.16, starY - r * 0.08);
+          ctx.lineTo(starX - r * 0.09, starY - r * 0.15);
+          ctx.stroke();
+
+          // AK-47 assault rifle crossing diagonally /
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = Math.max(1.5, r * 0.06);
+          ctx.beginPath();
+          ctx.moveTo(starX - r * 0.14, starY + r * 0.12);
+          ctx.lineTo(starX + r * 0.14, starY - r * 0.12);
+          ctx.stroke();
+          // Curved banana magazine
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = Math.max(1.6, r * 0.07);
+          ctx.beginPath();
+          ctx.moveTo(starX - r * 0.02, starY + r * 0.02);
+          ctx.quadraticCurveTo(starX - r * 0.06, starY + r * 0.06, starX - r * 0.03, starY + r * 0.10);
+          ctx.stroke();
+          ctx.restore();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY);
+
+        // Military olive-drab beret with gold star
+        ctx.save();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(1.6, r * 0.08);
+        ctx.fillStyle = '#365314'; // military olive drab
+        // Beret shape tilted to the left/top
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, -r * 0.65);
+        ctx.quadraticCurveTo(-r * 0.95, -r * 1.35, -r * 0.15, -r * 1.32);
+        ctx.quadraticCurveTo(r * 0.72, -r * 1.25, r * 0.82, -r * 0.75);
+        ctx.quadraticCurveTo(r * 0.15, -r * 0.58, -r * 0.85, -r * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Beret headband rim
+        ctx.fillStyle = '#1c1917';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.78, -r * 0.64);
+        ctx.quadraticCurveTo(0, -r * 0.56, r * 0.78, -r * 0.73);
+        ctx.lineTo(r * 0.72, -r * 0.80);
+        ctx.quadraticCurveTo(0, -r * 0.63, -r * 0.73, -r * 0.71);
+        ctx.closePath();
+        ctx.fill();
+        // Small gold star badge on the beret
+        drawStar(ctx, -r * 0.38, -r * 0.92, 5, r * 0.13, r * 0.055, '#fde116');
+        ctx.restore();
+        break;
+
       // === ENEMIES ===
       case 'slime_ball':
         drawFlagCircle(ctx, r, () => {
