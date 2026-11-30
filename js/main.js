@@ -374,7 +374,7 @@
     if (g.magnetMult > 0) chips.push(`🧲 回収範囲 +${Math.round(g.magnetMult * 100)}%`);
     if (g.xpBonus > 0) chips.push(`📘 経験値 +${Math.round(g.xpBonus * 100)}%`);
     if (g.revives > 0) chips.push(`✨ 自動復活 +${g.revives}回`);
-    if (g.vampireSword) chips.push('🗡️ 命中時10%吸血(HP+2)');
+    if (g.vampireSword) chips.push('🗡️ 命中時10%吸血(HP+3)');
     if (g.vampireHelm) chips.push('🦇 コウモリ翼＆ダッシュ距離1.5倍');
     if (g.vampireArmor) chips.push('🧛 被弾時20%で5秒無敵(CT10s)');
     if (g.vampireShield) chips.push('🛡️ 遠距離弾25%吸収反転');

@@ -1908,7 +1908,7 @@ window.PBData = (() => {
     },
     {
       id: 'weapon_special_vampire_sword', slot: 'weapon', rarity: 'special', series: 'vampire', icon: '🗡️',
-      name: 'ヴァンパイアソード', desc: '攻撃力 +20% / 会心率 +8% / 弾速 +8% / 【特殊】攻撃命中時10%でHP2回復（吸血）',
+      name: 'ヴァンパイアソード', desc: '攻撃力 +20% / 会心率 +8% / 弾速 +8% / 【特殊】攻撃命中時10%でHP3回復（吸血）',
       stats: { mightMult: 0.20, critBonus: 0.08, projSpeedMult: 0.08 }
     }
   ];

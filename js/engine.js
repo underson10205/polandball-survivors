@@ -2076,13 +2076,13 @@ window.PBEngine = (() => {
       addFloatingText(e.x + (Math.random() - 0.5) * 14, e.y - e.radius, `${finalDmg}`, isCrit ? '#fde047' : '#ffffff', isCrit);
     }
 
-    // ヴァンパイアソード: 攻撃命中時 10%の確率で 2 HP回復（吸血）
+    // ヴァンパイアソード: 攻撃命中時 10%の確率で 3 HP回復（吸血）
     if (player && player.vampireSword && player.hp < player.maxHp && (player.vampireDrainCd || 0) <= 0) {
       if (Math.random() < 0.10) {
-        player.hp = Math.min(player.maxHp, player.hp + 2);
+        player.hp = Math.min(player.maxHp, player.hp + 3);
         player.vampireDrainCd = 0.04;
         if (state.texts.length < MAX_TEXTS) {
-          addFloatingText(player.x + (Math.random() - 0.5) * 16, player.y - 24, '🩸 +2', '#ec4899', false);
+          addFloatingText(player.x + (Math.random() - 0.5) * 16, player.y - 24, '🩸 +3', '#ec4899', false);
         }
       }
     }
