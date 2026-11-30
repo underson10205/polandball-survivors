@@ -12,9 +12,9 @@ window.PBEngine = (() => {
     if (t < 180) {
       return Math.round(180 + (t / 180) * 40); // 180 -> 220
     }
-    // 3 min to 6 min: ramp up from 220 to 440! (True Vampire Survivors end-game horde rush)
+    // 3 min to 6 min: massive swarm escalation up to 680 enemies! (True late-game horde crush)
     const progress = Math.min(1, (t - 180) / 180);
-    return Math.round(220 + progress * 220);
+    return Math.round(220 + Math.pow(progress, 1.1) * 460);
   }
   const MAX_PROJECTILES = 160;
   const MAX_ZONES = 18;
@@ -322,11 +322,15 @@ window.PBEngine = (() => {
       pierce = (b.pierce || 3) + Math.floor(lv / 2) + (evo ? 6 : 0);
     }
     if (w.id === 'maracas') {
-      count = Math.min(10, Math.max(1, b.count + (lv - 1) + (evo ? 3 : 0) + pStats.amount));
+      const baseNoteCount = [3, 4, 4, 5, 5][Math.min(4, Math.max(0, lv - 1))];
+      count = Math.min(evo ? 7 : 5, Math.max(1, baseNoteCount + (evo ? 1 : 0) + pStats.amount));
+      if (evo) damage *= 1.25;
     }
     if (w.id === 'hockey_puck') {
-      count = Math.min(4, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 1 : 0) + pStats.amount));
+      const basePucks = lv >= 3 ? 2 : 1;
+      count = Math.min(3, Math.max(1, basePucks + (evo ? 1 : 0) + pStats.amount));
       pierce = (b.pierce || 4) + Math.floor(lv / 2) + (evo ? 6 : 0);
+      if (evo) damage *= 1.15;
     }
 
     return {
@@ -1424,7 +1428,7 @@ window.PBEngine = (() => {
             vy: Math.sin(a) * ws.speed,
             baseAngle: a,
             radius: (w.evolved ? 14 : 9.5) * ws.area,
-            blastRadius: (w.evolved ? 46 : 28) * ws.area,
+            blastRadius: (w.evolved ? 52 : 28) * ws.area,
             damage: ws.damage,
             pierce: ws.pierce,
             knockback: ws.knockback,
@@ -1457,8 +1461,8 @@ window.PBEngine = (() => {
             damage: ws.damage,
             pierce: ws.pierce,
             knockback: ws.knockback,
-            bounces: w.evolved ? 8 : 4,
-            life: 3.2,
+            bounces: w.evolved ? 6 : 4,
+            life: w.evolved ? 3.0 : 2.8,
             spin: 0,
             hitSet: new Map()
           });
@@ -1545,12 +1549,12 @@ window.PBEngine = (() => {
     const stageSpawnMult = state.stage.spawnMult || 1.0;
     let baseRate;
     if (t < 180) {
-      // 0 ~ 3 min: steady build-up from 2.2 to 8.5 spawns/sec
-      baseRate = 2.2 + (t / 180) * 6.3;
+      // 0 ~ 3 min: steady build-up from 2.2 to 9.0 spawns/sec
+      baseRate = 2.2 + (t / 180) * 6.8;
     } else {
-      // 3 ~ 6 min: massive horde surge from 8.5 up to 34 spawns/sec!
+      // 3 ~ 6 min: massive horde surge from 9.0 up to 56 spawns/sec!
       const surge = Math.min(1, (t - 180) / 180);
-      baseRate = 8.5 + Math.pow(surge, 1.15) * 25.5;
+      baseRate = 9.0 + Math.pow(surge, 1.2) * 47.0;
     }
     const coopMult = 1 + (activePlayers - 1) * 0.35;
     const spawnRate = baseRate * coopMult * dCfg.spawnMult * stageSpawnMult;
@@ -1576,10 +1580,10 @@ window.PBEngine = (() => {
       spawnEnemy(id, diff * timeMult);
     }
 
-    // Periodic horde wave rushes every 25s between 3 min and 6 min!
+    // Periodic horde wave rushes every 20s between 3 min and 6 min!
     if (t >= 180 && t < state.stage.duration) {
-      if (Math.floor(t) % 25 === 0 && Math.floor(t - dt) % 25 !== 0) {
-        const surgeCount = Math.min(24, Math.max(12, Math.round(12 + ((t - 180) / 180) * 12)));
+      if (Math.floor(t) % 20 === 0 && Math.floor(t - dt) % 20 !== 0) {
+        const surgeCount = Math.min(48, Math.max(24, Math.round(24 + ((t - 180) / 180) * 24)));
         const pool = getWavePool(t, state.stage.id).filter(mId => !Data.ENEMIES[mId]?.shooter);
         const leadP = state.players.find(p => !p.downed) || state.players[0];
         if (leadP) {
@@ -1588,7 +1592,7 @@ window.PBEngine = (() => {
             const a = (s * Math.PI * 2) / surgeCount + Math.random() * 0.2;
             const spawnDist = 420 + Math.random() * 80;
             const mobId = pool[Math.floor(Math.random() * pool.length)];
-            spawnEnemy(mobId, diff * timeMult * 0.72, {
+            spawnEnemy(mobId, diff * timeMult * 0.65, {
               x: leadP.x + Math.cos(a) * spawnDist,
               y: leadP.y + Math.sin(a) * spawnDist
             });

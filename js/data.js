@@ -897,9 +897,9 @@ window.PBData = (() => {
       type: 'ricochet_puck',
       base: { damage: 23, cooldown: 1.45, count: 1, speed: 440, area: 1.0, pierce: 4, knockback: 125 },
       levelUp: [
-        '発射数 +1 ＆ 跳ね返り回数 +1',
         '弾速 +15% ＆ ダメージUP',
-        '発射数 +1 ＆ クールダウン短縮',
+        '発射数 +1 ＆ 跳ね返り回数 +1',
+        'クールダウン短縮 ＆ ダメージUP',
         '【MAX】猛スピードで跳ね返り敵の群れを連続粉砕！'
       ]
     }
