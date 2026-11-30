@@ -2058,20 +2058,6 @@
     closeDailyModal();
     showScreen('gacha');
   });
-  $('btn-debug-reset-daily')?.addEventListener('click', () => {
-    Audio.playSfx('click');
-    Storage.debugResetDaily(0);
-    showToast('🔧 [テスト] 本日の受取状態を未受取にリセットしました！');
-    renderDailyModal();
-    updateDailyBadges();
-  });
-  $('btn-debug-next-day')?.addEventListener('click', () => {
-    Audio.playSfx('click');
-    Storage.debugResetDaily(1);
-    showToast('⏩ [テスト] 翌日に日付を進め、デイリーを全リセットしました！');
-    renderDailyModal();
-    updateDailyBadges();
-  });
 
   $('btn-gift')?.addEventListener('click', openGiftModal);
   $('btn-shop-gift')?.addEventListener('click', openGiftModal);
@@ -2347,6 +2333,25 @@
       }, 500);
     }
   } catch {}
+
+  // Real-time midnight rollover detection (auto-resets at 0:00 even if tab is left open!)
+  let lastCheckedDate = Storage.getDailyState().today;
+  function checkDateRollover() {
+    const curToday = Storage.getDailyState().today;
+    if (curToday !== lastCheckedDate) {
+      lastCheckedDate = curToday;
+      updateDailyBadges();
+      if ($('modal-daily')?.classList.contains('active')) {
+        renderDailyModal();
+      }
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkDateRollover();
+    }
+  });
+  setInterval(checkDateRollover, 30000);
 
   // Auto-start audio and resume BGM on first user interaction (browser autoplay compliant)
   function onFirstUserGesture() {
