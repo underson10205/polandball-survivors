@@ -197,7 +197,9 @@ window.PBStorage = (() => {
       critBonus: 0,
       xpBonus: 0,
       rangedCut: 0,
-      revives: 0
+      revives: 0,
+      projSpeedMult: 0,
+      knockbackBonus: 0
     };
     for (const slot of ['head', 'body', 'shield', 'weapon']) {
       const gid = s.equipped?.[slot];
@@ -210,6 +212,14 @@ window.PBStorage = (() => {
       }
     }
     out.rangedCut = Math.min(1.0, out.rangedCut);
+
+    // ヴァンパイアシリーズ特殊効果フラグ＆セット効果
+    out.vampireSword = s.equipped?.weapon === 'weapon_special_vampire_sword';
+    out.vampireHelm = s.equipped?.head === 'head_special_vampire_helm';
+    out.vampireArmor = s.equipped?.body === 'body_special_vampire_armor';
+    out.vampireShield = s.equipped?.shield === 'shield_special_vampire_shield';
+    out.vampireSet = !!(out.vampireSword && out.vampireHelm && out.vampireArmor && out.vampireShield);
+
     return out;
   }
 
@@ -346,7 +356,14 @@ window.PBStorage = (() => {
       regenFlat: g.regenFlat,
       critBonus: g.critBonus,
       xpBonus: g.xpBonus,
-      rangedCut: g.rangedCut
+      rangedCut: g.rangedCut,
+      projSpeedMult: g.projSpeedMult || 0,
+      knockbackBonus: g.knockbackBonus || 0,
+      vampireSword: g.vampireSword,
+      vampireHelm: g.vampireHelm,
+      vampireArmor: g.vampireArmor,
+      vampireShield: g.vampireShield,
+      vampireSet: g.vampireSet
     };
   }
 
@@ -363,11 +380,12 @@ window.PBStorage = (() => {
 
   function redeemCode(rawCode) {
     const s = get();
-    const code = String(rawCode || '').trim();
-    if (!code) {
+    const clean = String(rawCode || '').trim();
+    if (!clean) {
       return { success: false, reason: 'EMPTY', message: 'コードを入力してください。' };
     }
-    const def = window.PBData?.PRESENT_CODES?.[code];
+    const code = clean.toLowerCase();
+    const def = window.PBData?.PRESENT_CODES?.[code] || window.PBData?.PRESENT_CODES?.[clean];
     if (!def) {
       return { success: false, reason: 'INVALID', message: '❌ 無効なプレゼントコードです。' };
     }
@@ -375,21 +393,69 @@ window.PBStorage = (() => {
       s.redeemedCodes = [];
     }
     if (s.redeemedCodes.includes(code)) {
-      return { success: false, reason: 'ALREADY_REDEEMED', message: `⚠️ このコード「${code}」は既に使用済みです！` };
+      return { success: false, reason: 'ALREADY_REDEEMED', message: `⚠️ このコード「${clean}」は既に使用済みです！` };
     }
     s.redeemedCodes.push(code);
     const addedCoins = Number(def.coins || 0);
     if (addedCoins > 0) {
       addCoins(addedCoins);
     }
+    // 装備アイテムプレゼント＆自動装備
+    if (Array.isArray(def.gearItems)) {
+      if (!Array.isArray(s.gearOwned)) s.gearOwned = [];
+      if (!s.gearPlus) s.gearPlus = {};
+      const allGear = window.PBData?.GEAR_ITEMS || [];
+      for (const gid of def.gearItems) {
+        if (!s.gearOwned.includes(gid)) {
+          s.gearOwned.push(gid);
+          s.gearPlus[gid] = 0;
+        }
+        const gDef = allGear.find(it => it.id === gid);
+        if (gDef && s.equipped) {
+          s.equipped[gDef.slot] = gid;
+        }
+      }
+    }
     save();
+    let msg = `🎉 コード「${clean}」を適用しました！`;
+    if (addedCoins > 0) msg += ` 🪙 +${addedCoins.toLocaleString()} コイン獲得！`;
+    if (Array.isArray(def.gearItems)) msg += ` 🧛 ヴァンパイア装備一式を獲得＆装備しました！`;
     return {
       success: true,
       code,
       coins: addedCoins,
       name: def.name,
-      message: `🎉 コード「${code}」を適用しました！ 🪙 +${addedCoins.toLocaleString()} コイン獲得！`
+      message: msg
     };
+  }
+
+  function removeGearItems(itemIds = []) {
+    const s = get();
+    if (!Array.isArray(itemIds) || itemIds.length === 0) return false;
+    let changed = false;
+    if (Array.isArray(s.gearOwned)) {
+      s.gearOwned = s.gearOwned.filter(id => !itemIds.includes(id));
+      changed = true;
+    }
+    if (s.equipped) {
+      for (const slot of Object.keys(s.equipped)) {
+        if (itemIds.includes(s.equipped[slot])) {
+          s.equipped[slot] = null;
+          changed = true;
+        }
+      }
+    }
+    if (s.gearPlus) {
+      for (const id of itemIds) {
+        delete s.gearPlus[id];
+      }
+    }
+    // vampire コードを再利用できるように使用済みリストから除外
+    if (Array.isArray(s.redeemedCodes)) {
+      s.redeemedCodes = s.redeemedCodes.filter(c => c !== 'vampire');
+    }
+    if (changed) save();
+    return true;
   }
 
   load();
@@ -412,6 +478,7 @@ window.PBStorage = (() => {
     getShopBonuses,
     isCodeRedeemed,
     getRedeemedCodes,
-    redeemCode
+    redeemCode,
+    removeGearItems
   };
 })();

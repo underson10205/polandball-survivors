@@ -184,7 +184,15 @@ window.PBEngine = (() => {
       orbitActiveTimer: 0,
       orbitCdTimer: 0,
       synergyActive: false,
-      speedBoostTimer: 0
+      speedBoostTimer: 0,
+      vampireSword: !!sb.vampireSword,
+      vampireHelm: !!sb.vampireHelm,
+      vampireArmor: !!sb.vampireArmor,
+      vampireShield: !!sb.vampireShield,
+      vampireSet: !!sb.vampireSet,
+      vampireBarrierTimer: 0,
+      vampireBarrierCooldown: 0,
+      vampireDrainCd: 0
     };
     Storage.recordWeaponSeen(def.startWeapon, false);
     return p;
@@ -683,6 +691,9 @@ window.PBEngine = (() => {
 
       if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
       if (p.speedBoostTimer > 0) p.speedBoostTimer = Math.max(0, p.speedBoostTimer - dt);
+      if (p.vampireBarrierTimer > 0) p.vampireBarrierTimer = Math.max(0, p.vampireBarrierTimer - dt);
+      if (p.vampireBarrierCooldown > 0) p.vampireBarrierCooldown = Math.max(0, p.vampireBarrierCooldown - dt);
+      if (p.vampireDrainCd > 0) p.vampireDrainCd = Math.max(0, p.vampireDrainCd - dt);
       if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt * 4);
       if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
       if (p.emoteTimer > 0) {
@@ -731,7 +742,7 @@ window.PBEngine = (() => {
       }
 
       if (inp.dash && p.dashCd <= 0) {
-        p.dashCd = 2.6;
+        p.dashCd = p.vampireSet ? 1.0 : 2.6;
         p.dashTime = 0.18;
         p.invuln = Math.max(p.invuln, 0.28);
         p.dashDirX = mag > 0.1 ? mx : p.lookX;
@@ -1966,8 +1977,40 @@ window.PBEngine = (() => {
     }
   }
 
-  function damagePlayer(p, rawDamage) {
+  function damagePlayer(p, rawDamage, isRanged = false) {
     if (p.invuln > 0 || p.downed) return;
+
+    // ヴァンパイアアーマーの無敵バリア発動中
+    if (p.vampireBarrierTimer > 0) {
+      Audio.playSfx('click');
+      addFloatingText(p.x, p.y - 28, '🛡️ バリア無効！', '#d946ef', true);
+      return;
+    }
+
+    // ヴァンパイアシールド: 遠距離攻撃を受けた時 25%の確率でダメージ分回復！
+    if (isRanged && p.vampireShield && Math.random() < 0.25) {
+      const stats = getComputedStats(p);
+      const healAmount = Math.max(1, Math.round(rawDamage));
+      p.hp = Math.min(stats.maxHp, p.hp + healAmount);
+      p.invuln = 0.35;
+      Audio.playSfx('levelup');
+      spawnBurst(p.x, p.y, '#c026d3', 10);
+      addFloatingText(p.x, p.y - 28, `🦇 弾幕吸収! +${healAmount} HP`, '#c026d3', true);
+      return;
+    }
+
+    // ヴァンパイアアーマー: 被弾時 20%の確率で 5秒間無敵バリア発動（CT 10秒）
+    if (p.vampireArmor && (p.vampireBarrierCooldown || 0) <= 0 && Math.random() < 0.20) {
+      p.vampireBarrierTimer = 5.0;
+      p.vampireBarrierCooldown = 15.0; // 5秒バリア + 10秒クールタイム
+      p.invuln = 0.55;
+      Audio.playSfx('levelup');
+      spawnBurst(p.x, p.y, '#d946ef', 16);
+      state.shake = Math.max(state.shake, 6);
+      addFloatingText(p.x, p.y - 34, '🦇 コウモリ無敵バリア!! (5秒)', '#d946ef', true);
+      return; // 初回被弾もバリアが完全に防ぐ
+    }
+
     const stats = getComputedStats(p);
     const dmg = Math.max(1, Math.round(rawDamage - stats.armor));
     p.hp -= dmg;
@@ -2030,6 +2073,17 @@ window.PBEngine = (() => {
 
     if (state.texts.length < MAX_TEXTS) {
       addFloatingText(e.x + (Math.random() - 0.5) * 14, e.y - e.radius, `${finalDmg}`, isCrit ? '#fde047' : '#ffffff', isCrit);
+    }
+
+    // ヴァンパイアソード: 攻撃命中時 10%の確率で 1 HP回復（吸血）
+    if (player && player.vampireSword && player.hp < player.maxHp && (player.vampireDrainCd || 0) <= 0) {
+      if (Math.random() < 0.10) {
+        player.hp = Math.min(player.maxHp, player.hp + 1);
+        player.vampireDrainCd = 0.04;
+        if (state.texts.length < MAX_TEXTS) {
+          addFloatingText(player.x + (Math.random() - 0.5) * 16, player.y - 24, '🩸 +1', '#ec4899', false);
+        }
+      }
     }
 
     if (e.hp <= 0) {
@@ -2439,7 +2493,7 @@ window.PBEngine = (() => {
             if (state.mode === 'coop_host') broadcastFx({ sfx: 'click', burst: true, x: b.x, y: b.y, color: '#38bdf8', count: 7, text: '🛡️ BLOCK!' });
           } else {
             const finalDmg = cut > 0 ? Math.max(1, Math.round(b.damage * (1 - cut))) : b.damage;
-            damagePlayer(p, finalDmg);
+            damagePlayer(p, finalDmg, true);
             if (cut > 0) spawnBurst(b.x, b.y, '#93c5fd', 4);
           }
           state.enemyBullets.splice(i, 1);
@@ -3778,6 +3832,145 @@ window.PBEngine = (() => {
       ctx.restore();
     }
 
+    // === Vampire Series Special Animations (Cape, Wings, Barrier) ===
+    function drawVampireCape(ctx, p, time) {
+      if (!p.vampireSet || p.downed) return;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const lookAngle = Math.atan2(p.lookY, p.lookX);
+      const capeAngle = lookAngle + Math.PI;
+      ctx.rotate(capeAngle);
+
+      const flap = Math.sin(time * 7 + p.pid) * 5;
+      const flap2 = Math.cos(time * 5 + p.pid) * 4;
+      const r = p.radius;
+
+      // 外側の漆黒マント
+      ctx.fillStyle = '#0f051d';
+      ctx.strokeStyle = '#3b0764';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.55);
+      ctx.bezierCurveTo(r * 1.2, -r * 0.9 + flap2, r * 1.6, -r * 0.7 + flap, r * 2.1, -r * 0.4 + flap);
+      ctx.lineTo(r * 1.8, 0 + flap);
+      ctx.lineTo(r * 2.1, r * 0.4 - flap);
+      ctx.bezierCurveTo(r * 1.6, r * 0.7 - flap, r * 1.2, r * 0.9 - flap2, 0, r * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 内側の深紅裏地
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(r * 0.2, -r * 0.35);
+      ctx.lineTo(r * 1.7, -r * 0.25 + flap);
+      ctx.lineTo(r * 1.5, 0 + flap);
+      ctx.lineTo(r * 1.7, r * 0.25 - flap);
+      ctx.lineTo(r * 0.2, r * 0.35);
+      ctx.closePath();
+      ctx.fill();
+
+      // ドラキュラの立ち襟
+      ctx.fillStyle = '#7f1d1d';
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.3, -r * 0.7);
+      ctx.lineTo(r * 0.3, -r * 0.5);
+      ctx.lineTo(r * 0.3, r * 0.5);
+      ctx.lineTo(-r * 0.3, r * 0.7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawSingleBatWing(ctx, dir) {
+      ctx.save();
+      ctx.scale(dir, 1);
+      ctx.fillStyle = 'rgba(74, 4, 78, 0.92)';
+      ctx.strokeStyle = '#2e1065';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(12, -14, 22, -18);
+      ctx.quadraticCurveTo(18, -6, 20, 2);
+      ctx.quadraticCurveTo(14, 4, 15, 10);
+      ctx.quadraticCurveTo(8, 7, 0, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(217, 70, 239, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(20, -17);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(19, 1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVampireWings(ctx, p, time) {
+      if (!p.vampireHelm || p.downed) return;
+      const flap = Math.sin(time * 8.5 + p.pid) * 0.35;
+      const r = p.radius;
+
+      ctx.save();
+      ctx.translate(p.x, p.y - r * 0.3);
+
+      // 左翼
+      ctx.save();
+      ctx.translate(-r * 0.85, 0);
+      ctx.rotate(-0.35 + flap);
+      drawSingleBatWing(ctx, -1);
+      ctx.restore();
+
+      // 右翼
+      ctx.save();
+      ctx.translate(r * 0.85, 0);
+      ctx.rotate(0.35 - flap);
+      drawSingleBatWing(ctx, 1);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawVampireBarrier(ctx, p, time) {
+      if (p.vampireBarrierTimer <= 0 || p.downed) return;
+      ctx.save();
+      const barR = p.radius + 8 + Math.sin(time * 8) * 2;
+
+      const grad = ctx.createRadialGradient(p.x, p.y, p.radius * 0.5, p.x, p.y, barR + 4);
+      grad.addColorStop(0, 'rgba(217, 70, 239, 0.08)');
+      grad.addColorStop(0.7, 'rgba(192, 38, 211, 0.28)');
+      grad.addColorStop(1, 'rgba(162, 28, 175, 0.65)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, barR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 5]);
+      ctx.lineDashOffset = -time * 28;
+      ctx.stroke();
+
+      const batSp = Renderer.getEmojiSprite('🦇', 18);
+      const hw = batSp.width / 2;
+      const hh = batSp.height / 2;
+      for (let i = 0; i < 3; i++) {
+        const a = time * 3.8 + (i * Math.PI * 2) / 3;
+        const bx = p.x + Math.cos(a) * (barR + 3);
+        const by = p.y + Math.sin(a) * (barR + 3);
+        ctx.drawImage(batSp, bx - hw, by - hh);
+      }
+
+      ctx.restore();
+    }
+
     // 5. Players + Orbital Teacups + Revival Rings + Emotes
     for (const p of state.players) {
       if (p.disconnected) continue;
@@ -3867,6 +4060,9 @@ window.PBEngine = (() => {
         }
       }
 
+      // Draw Vampire Cape (Behind body)
+      drawVampireCape(ctx, p, state.time);
+
       const moving = state.mode === 'coop_guest' ? p.moving : Math.hypot(p.vx, p.vy) > 10;
       const mood = p.downed ? 'dead' : (p.hitFlash > 0.2 ? 'hurt' : (p.dashTime > 0 ? 'dash' : 'normal'));
       Renderer.drawBall(ctx, p.x, p.y, p.radius, p.charId, {
@@ -3880,6 +4076,10 @@ window.PBEngine = (() => {
         label: state.players.length >= 2 ? `${p.pid + 1}P` : null,
         labelColor: PLAYER_COLORS[p.pid] || '#fde047'
       });
+
+      // Draw Vampire Bat Wings (Head sides) & Bat Invulnerability Barrier
+      drawVampireWings(ctx, p, state.time);
+      drawVampireBarrier(ctx, p, state.time);
 
       // Special visual effects: Speed Boost (Vodka) & Invulnerability Barrier (Sachertorte)
       if ((p.speedBoostTimer > 0 || p.speedBoostActive) && !p.downed) {

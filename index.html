@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ポーランドボール・サバイバーズ | 2〜3人協力対応 ヴァンサバアクション</title>
   <meta name="description" content="ポーランドボールたちが各国ネタ武器＆進化で敵軍団をなぎ倒すヴァンサバライクアクション！PC・タブレット・スマホ最大3台でのオンライン協力プレイ対応。" />
-  <link rel="stylesheet" href="styles.css?v=43" />
+  <link rel="stylesheet" href="styles.css?v=47" />
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -212,17 +212,40 @@
         </div>
       </div>
 
+      <!-- 🧛 期間限定イベント：ヴァンパイア・ナイトフェス -->
+      <div id="vampire-event-banner" class="vampire-event-banner">
+        <div class="vampire-banner-header">
+          <span class="vampire-badge">🔥 期間限定イベント</span>
+          <span style="font-weight:900;font-size:1.15rem;color:#fdf4ff;">🧛 ヴァンパイア・ナイトフェス開催中！</span>
+          <span class="vampire-prob-badge">排出率 5%!!</span>
+        </div>
+        <div class="vampire-banner-body">
+          初登場ランク「<strong>スペシャル</strong>」！各部位に特殊効果をもつ吸血鬼装備が登場！<br/>
+          4点コンプリートで<strong>【深紅ドラキュラマント装着】＆【ダッシュCTが1秒】</strong>に超短縮！
+          <div class="vampire-gear-row">
+            <span class="vampire-chip" title="ヴァンパイアソード: 命中時10%でHP1回復">🗡️ ヴァンパイアソード</span>
+            <span class="vampire-chip" title="ヴァンパイアヘルム: コウモリ翼羽ばたきアニメ＆移動速UP">🦇 ヴァンパイアヘルム</span>
+            <span class="vampire-chip" title="ヴァンパイアアーマー: 被弾時20%で5秒間無敵コウモリバリア">🧛 ヴァンパイアアーマー</span>
+            <span class="vampire-chip" title="ヴァンパイアシールド: 遠距離被弾時25%で受けるダメージ分HP回復">🛡️ ヴァンパイアシールド</span>
+          </div>
+        </div>
+        <div class="vampire-banner-footer">
+          <button id="btn-get-vampire-test" class="btn btn-sm btn-gold" style="font-size:0.75rem;">🎁 一式を無料入手（テスト用コード）</button>
+          <button id="btn-delete-vampire-test" class="btn btn-sm" style="font-size:0.75rem;background:#4a044e;color:#fbcfe8;border-color:#a21caf;">🗑️ ヴァンパイア装備を全削除（テスト用）</button>
+        </div>
+      </div>
+
       <div class="gacha-banner">
         <div style="font-size:1.15rem;font-weight:900;">✨ ポーランドボール装備ガチャ！ ✨</div>
         <div style="font-size:0.84rem;font-weight:800;color:#475569;">
-          頭・体・盾・武器の4部位（コモン〜レジェンドの5ランク）をランダムGET！装備するとソロ・協力プレイで能力UP！
+          頭・体・盾・武器の4部位（コモン〜レジェンド＆イベント限定スペシャル）をランダムGET！
         </div>
         <div class="gacha-pull-btns">
           <button id="btn-gacha-1" class="btn btn-primary">🎰 1回引く（🪙 500）</button>
           <button id="btn-gacha-10" class="btn btn-gold">✨ 10連ガチャ（🪙 4,500・レア以上確定！）</button>
         </div>
         <div id="gacha-pity-info" style="font-size:0.76rem;font-weight:800;color:#7c2d12;">
-          通常: コモン54% / アンコモン30% / レア10% / エピック5% / レジェンド1%（ダブりで +1 強化！）｜🌟 30回天井（レア50%・エピック35%・レジェンド15%）
+          通常: コモン50% / アンコモン29% / レア10% / エピック5% / スペシャル5% / レジェンド1%｜🌟 30回天井（レア25%・エピック35%・スペシャル30%・レジェンド10%）
         </div>
       </div>
 
@@ -478,12 +501,12 @@
   <script src="lib/qrcode.min.js"></script>
 
   <!-- Game Modules -->
-  <script src="js/data.js?v=46"></script>
-  <script src="js/polandballRenderer.js?v=46"></script>
-  <script src="js/audio.js?v=46"></script>
-  <script src="js/storage.js?v=46"></script>
-  <script src="js/network.js?v=46"></script>
-  <script src="js/engine.js?v=46"></script>
-  <script src="js/main.js?v=46"></script>
+  <script src="js/data.js?v=47"></script>
+  <script src="js/polandballRenderer.js?v=47"></script>
+  <script src="js/audio.js?v=47"></script>
+  <script src="js/storage.js?v=47"></script>
+  <script src="js/network.js?v=47"></script>
+  <script src="js/engine.js?v=47"></script>
+  <script src="js/main.js?v=47"></script>
 </body>
 </html>

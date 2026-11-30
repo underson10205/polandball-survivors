@@ -374,6 +374,11 @@
     if (g.magnetMult > 0) chips.push(`🧲 回収範囲 +${Math.round(g.magnetMult * 100)}%`);
     if (g.xpBonus > 0) chips.push(`📘 経験値 +${Math.round(g.xpBonus * 100)}%`);
     if (g.revives > 0) chips.push(`✨ 自動復活 +${g.revives}回`);
+    if (g.vampireSword) chips.push('🗡️ 命中時10%吸血(HP+1)');
+    if (g.vampireHelm) chips.push('🦇 コウモリ翼羽ばたき');
+    if (g.vampireArmor) chips.push('🧛 被弾時20%で5秒無敵(CT10s)');
+    if (g.vampireShield) chips.push('🛡️ 遠距離弾25%吸収反転');
+    if (g.vampireSet) chips.push('🩸 【セット】ドラキュラマント＆ダッシュCT1秒！');
     return chips;
   }
 
@@ -416,7 +421,7 @@
     const pityLeft = Math.max(1, cfg.pityLimit - (save.gachaPity || 0));
     const pityEl = $('gacha-pity-info');
     if (pityEl) {
-      pityEl.textContent = `通常: コモン54% / アンコモン30% / レア10% / エピック5% / レジェンド1%（ダブりで +1 強化！）｜🌟 30回天井（レア50%・エピック35%・レジェンド15%）まであと ${pityLeft}回！`;
+      pityEl.textContent = `通常: コモン50% / アンコモン29% / レア10% / エピック5% / スペシャル5% / レジェンド1%｜🌟 30回天井（レア25%・エピック35%・スペシャル30%・レジェンド10%）まであと ${pityLeft}回！`;
     }
 
     // 1. Equipped 4 Slots (Head / Body / Shield / Weapon)
@@ -465,11 +470,16 @@
     // 2. Total Equipped Bonus Summary Bar
     const bonusBar = $('gacha-bonus-summary');
     if (bonusBar) {
-      const chips = formatGearBonusChips(Storage.getGearBonuses());
+      const gBonuses = Storage.getGearBonuses();
+      const chips = formatGearBonusChips(gBonuses);
+      let setBadge = '';
+      if (gBonuses.vampireSet) {
+        setBadge = '<div style="margin-bottom:6px;"><span class="vampire-set-badge">🦇 ヴァンパイア・4点フルセット発動中！（深紅ドラキュラマント装着 ＆ 回避ダッシュCTが1秒に超短縮！）</span></div>';
+      }
       if (chips.length === 0) {
-        bonusBar.innerHTML = '<span style="color:#64748b;">装備ボーナスなし — ガチャを引いて装備をセットしよう！</span>';
+        bonusBar.innerHTML = setBadge + '<span style="color:#64748b;">装備ボーナスなし — ガチャを引いて装備をセットしよう！</span>';
       } else {
-        bonusBar.innerHTML = '<span>✨ 装備合計ボーナス:</span> ' + chips.map(c => `<span class="gacha-bonus-chip">${c}</span>`).join('');
+        bonusBar.innerHTML = setBadge + '<span>✨ 装備合計ボーナス:</span> ' + chips.map(c => `<span class="gacha-bonus-chip">${c}</span>`).join('');
       }
     }
 
@@ -570,8 +580,9 @@
     const cfg = Data.GACHA_CONFIG || { singleCost: 500, tenCost: 4500 };
     const save = Storage.get();
     const hasLegend = res.pulls.some(p => p.item.rarity === 'legend');
-    const hasEpic = !hasLegend && res.pulls.some(p => p.item.rarity === 'epic');
-    const hasRare = !hasLegend && !hasEpic && res.pulls.some(p => p.item.rarity === 'rare');
+    const hasSpecial = res.pulls.some(p => p.item.rarity === 'special');
+    const hasEpic = !hasLegend && !hasSpecial && res.pulls.some(p => p.item.rarity === 'epic');
+    const hasRare = !hasLegend && !hasSpecial && !hasEpic && res.pulls.some(p => p.item.rarity === 'rare');
     const hasPity = res.pulls.some(p => p.isPity);
 
     const titleEl = $('gacha-modal-title');
@@ -582,6 +593,9 @@
     if (hasLegend) {
       titleEl.className = 'modal-title-legend';
       titleEl.innerHTML = '👑✨ LEGEND 大当たり！！ 超絶神引き！！ ✨👑';
+    } else if (hasSpecial) {
+      titleEl.style.color = '#c026d3';
+      titleEl.innerHTML = '🦇✨ SPECIAL降臨！！ ヴァンパイアイベント装備獲得！！ ✨🦇';
     } else if (hasEpic) {
       titleEl.className = 'modal-title-epic';
       titleEl.innerHTML = '🔮✨ EPIC 降臨！！ 強力装備獲得！！ ✨🔮';
@@ -606,6 +620,8 @@
       let rarityBadge = '';
       if (it.rarity === 'legend') {
         rarityBadge = '<span style="background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-size:0.68rem;font-weight:900;padding:2px 7px;border-radius:999px;box-shadow:0 0 8px rgba(245,158,11,0.8);">👑 LEGEND!!</span>';
+      } else if (it.rarity === 'special') {
+        rarityBadge = '<span style="background:linear-gradient(90deg,#c026d3,#e11d48);color:#fff;font-size:0.66rem;font-weight:900;padding:2px 7px;border-radius:999px;box-shadow:0 0 10px rgba(217,70,239,0.75);">🦇 SPECIAL!!</span>';
       } else if (it.rarity === 'epic') {
         rarityBadge = '<span style="background:#7e22ce;color:#fff;font-size:0.66rem;font-weight:900;padding:1px 6px;border-radius:999px;">🔮 EPIC</span>';
       } else if (it.rarity === 'rare') {
@@ -1927,6 +1943,34 @@
     } else {
       showToast('✅ すでに最強の装備がセットされています！');
     }
+    renderGacha();
+  });
+
+  // 🧛 Vampire Series Event Banner test actions
+  $('btn-get-vampire-test')?.addEventListener('click', () => {
+    Audio.ensure();
+    const res = Storage.redeemCode('vampire');
+    if (res.success) {
+      Audio.playSfx('levelup');
+      showToast('🧛 ヴァンパイア装備一式を獲得＆即時セットしました！');
+      renderGacha();
+    } else {
+      Audio.playSfx('click');
+      showToast(res.message);
+    }
+  });
+
+  $('btn-delete-vampire-test')?.addEventListener('click', () => {
+    Audio.ensure();
+    const vampireIds = [
+      'head_special_vampire_helm',
+      'body_special_vampire_armor',
+      'shield_special_vampire_shield',
+      'weapon_special_vampire_sword'
+    ];
+    Storage.removeGearItems(vampireIds);
+    Audio.playSfx('click');
+    showToast('🗑️ ヴァンパイア装備を全削除しました（再テスト可能）');
     renderGacha();
   });
   document.querySelectorAll('[data-gear-filter]').forEach(b => {

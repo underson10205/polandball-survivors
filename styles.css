@@ -1077,6 +1077,19 @@ button, input {
   box-shadow: 0 0 0 2px #facc15, 0 4px 0 #92400e;
 }
 
+.equip-slot-card.rarity-special,
+.gear-card.rarity-special,
+.gacha-pull-card.rarity-special {
+  background: linear-gradient(135deg, #2e1065 0%, #4a044e 50%, #701a75 100%) !important;
+  color: #fdf4ff !important;
+  border-color: #d946ef !important;
+  box-shadow: 0 0 0 2px #ec4899, 0 0 16px rgba(217, 70, 239, 0.55), 0 4px 0 #701a75 !important;
+}
+.equip-slot-card.rarity-special div,
+.gear-card.rarity-special div {
+  color: #fdf4ff !important;
+}
+
 .equip-slot-card.rarity-epic,
 .gear-card.rarity-epic,
 .gacha-pull-card.rarity-epic {
@@ -1530,5 +1543,113 @@ button, input {
 @keyframes fadeInDown {
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Vampire Series Special Pull Card Animation & Glow === */
+.gacha-pull-card.rarity-special {
+  box-shadow: 0 0 0 2.5px #ec4899, 0 0 28px rgba(217, 70, 239, 0.85), 0 0 54px rgba(236, 72, 153, 0.6), 0 6px 0 #701a75 !important;
+  animation-name: gachaPopSpecial;
+  animation-duration: 0.54s;
+}
+.gacha-pull-card.rarity-special::after {
+  content: '';
+  position: absolute;
+  inset: -100%;
+  background: linear-gradient(115deg, transparent 35%, rgba(253, 244, 255, 0.75) 50%, transparent 65%);
+  animation: cardShine 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes gachaPopSpecial {
+  0% { transform: scale(0.2) rotate(-8deg); opacity: 0; filter: brightness(2.4); }
+  55% { transform: scale(1.24) rotate(4deg); opacity: 1; filter: brightness(1.7); }
+  75% { transform: scale(0.97) rotate(-1deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+}
+
+/* === Vampire Event Banner in Gacha Screen === */
+.vampire-event-banner {
+  background: linear-gradient(135deg, #1e0533 0%, #3b0764 45%, #701a75 100%);
+  border: 2px solid #d946ef;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #fdf4ff;
+  box-shadow: 0 0 16px rgba(217, 70, 239, 0.35), 0 4px 0 #4a044e;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vampire-banner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vampire-badge {
+  background: #be123c;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(225, 29, 72, 0.6);
+}
+.vampire-prob-badge {
+  background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+  color: #78350f;
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+.vampire-banner-body {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #f5d0fe;
+}
+.vampire-gear-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.vampire-chip {
+  background: rgba(46, 16, 101, 0.85);
+  border: 1px solid #d946ef;
+  color: #fae8ff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.vampire-banner-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(217, 70, 239, 0.35);
+}
+.vampire-set-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #4a044e 0%, #701a75 100%);
+  border: 1.5px solid #ec4899;
+  color: #fdf4ff;
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(236, 72, 153, 0.45);
+  animation: pulseSpecial 2s ease-in-out infinite;
+}
+@keyframes pulseSpecial {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 8px rgba(236, 72, 153, 0.35); }
+  50% { transform: scale(1.03); box-shadow: 0 0 16px rgba(236, 72, 153, 0.75); }
 }
 

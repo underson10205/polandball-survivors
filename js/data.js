@@ -1647,11 +1647,12 @@ window.PBData = (() => {
   ];
 
   const GEAR_RARITIES = {
-    common:   { id: 'common',   rank: 1, name: 'コモン',     color: '#475569', bg: '#f1f5f9', border: '#64748b', weight: 54, guaranteeWeight: 0,  pityWeight: 0 },
-    uncommon: { id: 'uncommon', rank: 2, name: 'アンコモン', color: '#15803d', bg: '#dcfce7', border: '#16a34a', weight: 30, guaranteeWeight: 0,  pityWeight: 0 },
-    rare:     { id: 'rare',     rank: 3, name: 'レア',       color: '#1d4ed8', bg: '#dbeafe', border: '#2563eb', weight: 10, guaranteeWeight: 78, pityWeight: 50 },
-    epic:     { id: 'epic',     rank: 4, name: 'エピック',   color: '#7e22ce', bg: '#f3e8ff', border: '#9333ea', weight: 5,  guaranteeWeight: 19, pityWeight: 35 },
-    legend:   { id: 'legend',   rank: 5, name: 'レジェンド', color: '#b45309', bg: '#fef3c7', border: '#f59e0b', weight: 1,  guaranteeWeight: 3,  pityWeight: 15 }
+    common:   { id: 'common',   rank: 1, name: 'コモン',     color: '#475569', bg: '#f1f5f9', border: '#64748b', weight: 50, guaranteeWeight: 0,  pityWeight: 0 },
+    uncommon: { id: 'uncommon', rank: 2, name: 'アンコモン', color: '#15803d', bg: '#dcfce7', border: '#16a34a', weight: 29, guaranteeWeight: 0,  pityWeight: 0 },
+    rare:     { id: 'rare',     rank: 3, name: 'レア',       color: '#1d4ed8', bg: '#dbeafe', border: '#2563eb', weight: 10, guaranteeWeight: 63, pityWeight: 25 },
+    epic:     { id: 'epic',     rank: 4, name: 'エピック',   color: '#7e22ce', bg: '#f3e8ff', border: '#9333ea', weight: 5,  guaranteeWeight: 18, pityWeight: 35 },
+    special:  { id: 'special',  rank: 4.5, name: 'スペシャル', color: '#c026d3', bg: '#fdf4ff', border: '#d946ef', weight: 5,  guaranteeWeight: 16, pityWeight: 30, isEvent: true },
+    legend:   { id: 'legend',   rank: 5, name: 'レジェンド', color: '#b45309', bg: '#fef3c7', border: '#f59e0b', weight: 1,  guaranteeWeight: 3,  pityWeight: 10 }
   };
 
   const GACHA_CONFIG = {
@@ -1887,8 +1888,45 @@ window.PBData = (() => {
       id: 'weapon_legend_cannon', slot: 'weapon', rarity: 'legend', icon: '🌟',
       name: '星屑のマルチキャノン', desc: '攻撃力 +32% / 発射数（球数）+2 / クールダウン -10%',
       stats: { mightMult: 0.32, amountFlat: 2, cooldownMult: -0.10 }
+    },
+
+    // === 🧛 期間限定イベント：ヴァンパイアシリーズ（ランク: スペシャル） ===
+    {
+      id: 'head_special_vampire_helm', slot: 'head', rarity: 'special', series: 'vampire', icon: '🦇',
+      name: 'ヴァンパイアヘルム', desc: 'CD -10% / 移動速度 +8% / 会心率 +6% / 【特殊】キャラの頭横からコウモリ翼が生えて羽ばたく！',
+      stats: { cooldownMult: -0.10, speedMult: 0.08, critBonus: 0.06 }
+    },
+    {
+      id: 'body_special_vampire_armor', slot: 'body', rarity: 'special', series: 'vampire', icon: '🧛',
+      name: 'ヴァンパイアアーマー', desc: '最大HP +60 / アーマー +3 / 移動速度 +5% / 【特殊】被弾時20%で5秒間無敵コウモリバリア（CT 10秒）',
+      stats: { maxHpFlat: 60, armorFlat: 3, speedMult: 0.05 }
+    },
+    {
+      id: 'shield_special_vampire_shield', slot: 'shield', rarity: 'special', series: 'vampire', icon: '🛡️',
+      name: 'ヴァンパイアシールド', desc: 'アーマー +3 / 最大HP +40 / ノックバック +25% / 【特殊】遠距離被弾時25%で受けるダメージ分HP回復',
+      stats: { armorFlat: 3, maxHpFlat: 40, knockbackBonus: 0.25 }
+    },
+    {
+      id: 'weapon_special_vampire_sword', slot: 'weapon', rarity: 'special', series: 'vampire', icon: '🗡️',
+      name: 'ヴァンパイアソード', desc: '攻撃力 +20% / 会心率 +8% / 弾速 +8% / 【特殊】攻撃命中時10%でHP1回復（吸血）',
+      stats: { mightMult: 0.20, critBonus: 0.08, projSpeedMult: 0.08 }
     }
   ];
+
+  const GEAR_SETS = {
+    vampire: {
+      id: 'vampire',
+      name: 'ヴァンパイアシリーズ',
+      icon: '🧛',
+      itemIds: [
+        'head_special_vampire_helm',
+        'body_special_vampire_armor',
+        'shield_special_vampire_shield',
+        'weapon_special_vampire_sword'
+      ],
+      desc: '【4点フルセット効果】深紅ドラキュラマント装着アニメーション ＆ 回避ダッシュCTが1秒に超短縮！'
+    }
+  };
 
   const EMOTES = [
     { id: 'special', label: '固有セリフ', icon: '⭐', isSpecial: true },
@@ -1993,6 +2031,18 @@ window.PBData = (() => {
       name: 'スペシャルプレゼント',
       coins: 20000,
       description: '20,000ゴールドコイン'
+    },
+    'vampire': {
+      code: 'vampire',
+      name: 'ヴァンパイア装備フルセット',
+      coins: 0,
+      gearItems: [
+        'head_special_vampire_helm',
+        'body_special_vampire_armor',
+        'shield_special_vampire_shield',
+        'weapon_special_vampire_sword'
+      ],
+      description: '【テスト用】ヴァンパイアシリーズ装備4部位一括獲得＆即時自動装備！'
     }
   };
 
@@ -2009,6 +2059,7 @@ window.PBData = (() => {
     GEAR_RARITIES,
     GACHA_CONFIG,
     GEAR_ITEMS,
+    GEAR_SETS,
     EMOTES,
     HEAL_ITEMS,
     PRESENT_CODES,
