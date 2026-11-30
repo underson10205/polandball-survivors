@@ -322,11 +322,11 @@ window.PBEngine = (() => {
       pierce = (b.pierce || 3) + Math.floor(lv / 2) + (evo ? 6 : 0);
     }
     if (w.id === 'maracas') {
-      count = Math.min(16, Math.max(6, b.count + (lv - 1) * 2 + (evo ? 4 : 0) + pStats.amount * 2));
+      count = Math.min(10, Math.max(1, b.count + (lv - 1) + (evo ? 3 : 0) + pStats.amount));
     }
     if (w.id === 'hockey_puck') {
-      count = Math.min(5, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 1 : 0) + pStats.amount));
-      pierce = (b.pierce || 6) + lv * 2 + (evo ? 12 : 0);
+      count = Math.min(4, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 1 : 0) + pStats.amount));
+      pierce = (b.pierce || 4) + Math.floor(lv / 2) + (evo ? 6 : 0);
     }
 
     return {
@@ -1423,8 +1423,8 @@ window.PBEngine = (() => {
             vx: Math.cos(a) * ws.speed,
             vy: Math.sin(a) * ws.speed,
             baseAngle: a,
-            radius: (w.evolved ? 16 : 13) * ws.area,
-            blastRadius: (w.evolved ? 52 : 36) * ws.area,
+            radius: (w.evolved ? 14 : 9.5) * ws.area,
+            blastRadius: (w.evolved ? 46 : 28) * ws.area,
             damage: ws.damage,
             pierce: ws.pierce,
             knockback: ws.knockback,
@@ -1453,12 +1453,12 @@ window.PBEngine = (() => {
             y: p.y + Math.sin(a) * 18,
             vx: Math.cos(a) * ws.speed,
             vy: Math.sin(a) * ws.speed,
-            radius: (w.evolved ? 15 : 12) * ws.area,
+            radius: (w.evolved ? 13.5 : 8.5) * ws.area,
             damage: ws.damage,
             pierce: ws.pierce,
             knockback: ws.knockback,
-            bounces: w.evolved ? 10 : 6,
-            life: 3.4,
+            bounces: w.evolved ? 8 : 4,
+            life: 3.2,
             spin: 0,
             hitSet: new Map()
           });

@@ -875,12 +875,12 @@ window.PBData = (() => {
       desc: 'リズム良くマラカスを振り、周囲に炎のチリスパーク音波を波状に拡散！',
       color: '#006847',
       type: 'maracas_pulse',
-      base: { damage: 22, cooldown: 1.25, count: 6, speed: 280, area: 1.0, pierce: 2, knockback: 110 },
+      base: { damage: 20, cooldown: 1.25, count: 3, speed: 280, area: 1.0, pierce: 2, knockback: 110 },
       levelUp: [
-        '音波スパーク数 +2 ＆ ダメージUP',
-        '攻撃範囲 +20% ＆ 爆発半径拡大',
-        '音波スパーク数 +2 ＆ クールダウン短縮',
-        '【MAX】全方位360度への爆発フィエスタ！'
+        '音波スパーク数 +1 ＆ ダメージUP',
+        '攻撃範囲 +15% ＆ 爆発半径拡大',
+        '音波スパーク数 +1 ＆ クールダウン短縮',
+        '【MAX】全方位へ拡散する爆発フィエスタ！'
       ]
     },
     hockey_puck: {
@@ -895,10 +895,10 @@ window.PBData = (() => {
       desc: '硬質ゴムのパックを剛速球でスマッシュ！敵や画面端で激しく跳ね返る超バウンド弾！',
       color: '#d80027',
       type: 'ricochet_puck',
-      base: { damage: 28, cooldown: 1.45, count: 1, speed: 480, area: 1.0, pierce: 6, knockback: 140 },
+      base: { damage: 23, cooldown: 1.45, count: 1, speed: 440, area: 1.0, pierce: 4, knockback: 125 },
       levelUp: [
-        '発射数 +1 ＆ 跳ね返り回数 +2',
-        '弾速 +20% ＆ ダメージUP',
+        '発射数 +1 ＆ 跳ね返り回数 +1',
+        '弾速 +15% ＆ ダメージUP',
         '発射数 +1 ＆ クールダウン短縮',
         '【MAX】猛スピードで跳ね返り敵の群れを連続粉砕！'
       ]
