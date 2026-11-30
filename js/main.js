@@ -2111,33 +2111,6 @@
     renderGacha();
   });
 
-  // 🧛 Vampire Series Event Banner test actions
-  $('btn-get-vampire-test')?.addEventListener('click', () => {
-    Audio.ensure();
-    const res = Storage.redeemCode('vampire');
-    if (res.success) {
-      Audio.playSfx('levelup');
-      showToast('🧛 ヴァンパイア装備一式を獲得＆即時セットしました！');
-      renderGacha();
-    } else {
-      Audio.playSfx('click');
-      showToast(res.message);
-    }
-  });
-
-  $('btn-delete-vampire-test')?.addEventListener('click', () => {
-    Audio.ensure();
-    const vampireIds = [
-      'head_special_vampire_helm',
-      'body_special_vampire_armor',
-      'shield_special_vampire_shield',
-      'weapon_special_vampire_sword'
-    ];
-    Storage.removeGearItems(vampireIds);
-    Audio.playSfx('click');
-    showToast('🗑️ ヴァンパイア装備を全削除しました（再テスト可能）');
-    renderGacha();
-  });
   document.querySelectorAll('[data-gear-filter]').forEach(b => {
     b.addEventListener('click', () => {
       Audio.playSfx('click');
