@@ -157,6 +157,7 @@
       const el = $(id);
       if (el) el.textContent = coins.toLocaleString();
     });
+    updateDailyBadges();
   }
 
   // === CHARACTER & STAGE RENDERERS ===
@@ -705,6 +706,122 @@
         msg.textContent = res.message;
       }
     }
+  }
+
+  // === 📅 DAILY LOGIN BONUS & MISSIONS MODAL ===
+  function updateDailyBadges() {
+    if (!window.PBStorage) return;
+    const daily = Storage.getDailyState();
+    const hasUnclaimed = daily.hasUnclaimed;
+    ['badge-daily-title', 'badge-daily-shop', 'badge-daily-gacha'].forEach(id => {
+      const el = $(id);
+      if (el) el.style.display = hasUnclaimed ? 'flex' : 'none';
+    });
+  }
+
+  function renderDailyModal() {
+    const daily = Storage.getDailyState();
+    const streakBadge = $('daily-login-streak-badge');
+    if (streakBadge) {
+      streakBadge.textContent = `🔥 連続 ${daily.loginStreak} 日目`;
+    }
+
+    const btnLogin = $('btn-claim-daily-login');
+    if (btnLogin) {
+      if (daily.loginClaimed) {
+        btnLogin.disabled = true;
+        btnLogin.className = 'btn btn-sm';
+        btnLogin.style.background = '#e2e8f0';
+        btnLogin.style.color = '#64748b';
+        btnLogin.style.borderColor = '#cbd5e1';
+        btnLogin.textContent = '本日受取済み ✓';
+      } else {
+        btnLogin.disabled = false;
+        btnLogin.className = 'btn btn-gold';
+        btnLogin.style.background = '';
+        btnLogin.style.color = '';
+        btnLogin.style.borderColor = '';
+        btnLogin.textContent = '🪙 4,500 Gを受け取る！';
+      }
+    }
+
+    const list = $('daily-missions-list');
+    if (list) {
+      list.innerHTML = '';
+      const mKeys = ['play', 'kill', 'evolve'];
+      let unclaimedCompletedCount = 0;
+
+      for (const k of mKeys) {
+        const m = daily.missions[k];
+        if (!m) continue;
+        const progress = Math.min(m.target, m.progress || 0);
+        const completed = progress >= m.target;
+        const claimed = !!m.claimed;
+        if (completed && !claimed) unclaimedCompletedCount++;
+
+        const pct = Math.min(100, Math.round((progress / m.target) * 100));
+
+        const card = document.createElement('div');
+        card.className = `daily-mission-card ${completed ? 'completed' : ''} ${claimed ? 'claimed' : ''}`;
+        card.innerHTML = `
+          <div class="daily-mission-info">
+            <div class="daily-mission-title">
+              <span>${m.icon}</span>
+              <span>${m.title}</span>
+              <span class="daily-mission-reward-badge">🪙 +${m.reward.toLocaleString()} G</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:800;color:#64748b;">
+              <span>進捗: ${progress} / ${m.target}</span>
+              <span>${claimed ? '受取済み ✓' : (completed ? '達成！🎉' : `${pct}%`)}</span>
+            </div>
+            <div class="daily-mission-bar-wrap">
+              <div class="daily-mission-bar-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+          <button class="btn btn-sm ${completed && !claimed ? 'btn-emerald' : ''}" data-claim-mission="${k}" ${claimed || !completed ? 'disabled' : ''} style="min-width:88px;font-size:0.82rem;">
+            ${claimed ? '受取済み ✓' : (completed ? '受取' : '進行中')}
+          </button>
+        `;
+
+        const btn = card.querySelector(`[data-claim-mission="${k}"]`);
+        if (btn && completed && !claimed) {
+          btn.addEventListener('click', () => {
+            Audio.ensure();
+            const res = Storage.claimDailyMission(k);
+            if (res.success) {
+              Audio.playSfx('victory');
+              setTimeout(() => Audio.playSfx('coin'), 220);
+              showToast(res.message);
+              refreshCoins();
+              renderDailyModal();
+              updateDailyBadges();
+            } else {
+              showToast(res.message);
+            }
+          });
+        }
+        list.appendChild(card);
+      }
+
+      const btnClaimAll = $('btn-claim-all-daily');
+      if (btnClaimAll) {
+        btnClaimAll.disabled = unclaimedCompletedCount === 0;
+        btnClaimAll.style.opacity = unclaimedCompletedCount > 0 ? '1' : '0.5';
+      }
+    }
+  }
+
+  function openDailyModal() {
+    Audio.ensure();
+    Audio.playSfx('click');
+    renderDailyModal();
+    const modal = $('modal-daily');
+    if (modal) modal.classList.add('active');
+  }
+
+  function closeDailyModal() {
+    const modal = $('modal-daily');
+    if (modal) modal.classList.remove('active');
   }
 
   // === PLAYER SPEECH PALETTE ===
@@ -1894,6 +2011,68 @@
   $('btn-gacha').addEventListener('click', () => { Audio.ensure(); Audio.playSfx('click'); showScreen('gacha'); });
   $('btn-codex').addEventListener('click', () => { Audio.ensure(); Audio.playSfx('click'); showScreen('codex'); });
   $('btn-ach').addEventListener('click', () => { Audio.ensure(); Audio.playSfx('click'); showScreen('ach'); });
+  $('btn-daily')?.addEventListener('click', openDailyModal);
+  $('btn-shop-daily')?.addEventListener('click', openDailyModal);
+  $('btn-gacha-daily')?.addEventListener('click', openDailyModal);
+  $('btn-close-daily')?.addEventListener('click', () => {
+    Audio.playSfx('click');
+    closeDailyModal();
+  });
+  $('btn-x-close-daily')?.addEventListener('click', () => {
+    Audio.playSfx('click');
+    closeDailyModal();
+  });
+  $('modal-daily')?.addEventListener('click', (e) => {
+    if (e.target === $('modal-daily')) closeDailyModal();
+  });
+  $('btn-claim-daily-login')?.addEventListener('click', () => {
+    Audio.ensure();
+    const res = Storage.claimDailyLogin();
+    if (res.success) {
+      Audio.playSfx('victory');
+      setTimeout(() => Audio.playSfx('coin'), 220);
+      showToast(res.message);
+      refreshCoins();
+      renderDailyModal();
+      updateDailyBadges();
+    } else {
+      showToast(res.message);
+    }
+  });
+  $('btn-claim-all-daily')?.addEventListener('click', () => {
+    Audio.ensure();
+    const res = Storage.claimAllDailyMissions();
+    if (res.success) {
+      Audio.playSfx('victory');
+      setTimeout(() => Audio.playSfx('coin'), 220);
+      showToast(res.message);
+      refreshCoins();
+      renderDailyModal();
+      updateDailyBadges();
+    } else {
+      showToast(res.message);
+    }
+  });
+  $('btn-daily-to-gacha')?.addEventListener('click', () => {
+    Audio.playSfx('click');
+    closeDailyModal();
+    showScreen('gacha');
+  });
+  $('btn-debug-reset-daily')?.addEventListener('click', () => {
+    Audio.playSfx('click');
+    Storage.debugResetDaily(0);
+    showToast('🔧 [テスト] 本日の受取状態を未受取にリセットしました！');
+    renderDailyModal();
+    updateDailyBadges();
+  });
+  $('btn-debug-next-day')?.addEventListener('click', () => {
+    Audio.playSfx('click');
+    Storage.debugResetDaily(1);
+    showToast('⏩ [テスト] 翌日に日付を進め、デイリーを全リセットしました！');
+    renderDailyModal();
+    updateDailyBadges();
+  });
+
   $('btn-gift')?.addEventListener('click', openGiftModal);
   $('btn-shop-gift')?.addEventListener('click', openGiftModal);
   $('btn-gacha-gift')?.addEventListener('click', openGiftModal);
@@ -2152,8 +2331,22 @@
   Audio.setBgmEnabled(savedSettings.bgm);
   updateSoundButtons();
   refreshCoins();
+  updateDailyBadges();
   startTitleDiorama();
   Audio.startBgm('title');
+
+  // Check login bonus on boot (auto-prompt if today's login bonus is unclaimed)
+  try {
+    const dailyState = Storage.getDailyState();
+    if (!dailyState.loginClaimed) {
+      setTimeout(() => {
+        const modal = $('modal-daily');
+        if (modal && !modal.classList.contains('active')) {
+          openDailyModal();
+        }
+      }, 500);
+    }
+  } catch {}
 
   // Auto-start audio and resume BGM on first user interaction (browser autoplay compliant)
   function onFirstUserGesture() {

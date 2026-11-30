@@ -1893,23 +1893,23 @@ window.PBData = (() => {
     // === 🧛 期間限定イベント：ヴァンパイアシリーズ（ランク: スペシャル） ===
     {
       id: 'head_special_vampire_helm', slot: 'head', rarity: 'special', series: 'vampire', icon: '🦇',
-      name: 'ヴァンパイアヘルム', desc: 'CD -10% / 移動速度 +8% / 会心率 +6% / 【特殊】コウモリ翼羽ばたき ＆ ダッシュ移動距離1.5倍！',
-      stats: { cooldownMult: -0.10, speedMult: 0.08, critBonus: 0.06 }
+      name: 'ヴァンパイアヘルム', desc: 'CD -12% / 移動速度 +12% / 会心率 +8% / 【特殊】コウモリ翼羽ばたき ＆ ダッシュ移動距離1.5倍！',
+      stats: { cooldownMult: -0.12, speedMult: 0.12, critBonus: 0.08 }
     },
     {
       id: 'body_special_vampire_armor', slot: 'body', rarity: 'special', series: 'vampire', icon: '🧛',
-      name: 'ヴァンパイアアーマー', desc: '最大HP +60 / アーマー +3 / 移動速度 +5% / 【特殊】被弾時20%で5秒間無敵コウモリバリア（CT 10秒）',
-      stats: { maxHpFlat: 60, armorFlat: 3, speedMult: 0.05 }
+      name: 'ヴァンパイアアーマー', desc: '最大HP +65 / アーマー +3 / 速度 +10% / HP回復 +0.5/秒 / 【特殊】被弾時20%で5秒間無敵コウモリバリア（CT 10秒）',
+      stats: { maxHpFlat: 65, armorFlat: 3, speedMult: 0.10, regenFlat: 0.5 }
     },
     {
       id: 'shield_special_vampire_shield', slot: 'shield', rarity: 'special', series: 'vampire', icon: '🛡️',
-      name: 'ヴァンパイアシールド', desc: 'アーマー +3 / 最大HP +40 / ノックバック +25% / 【特殊】遠距離被弾時25%で受けるダメージ分HP回復',
-      stats: { armorFlat: 3, maxHpFlat: 40, knockbackBonus: 0.25 }
+      name: 'ヴァンパイアシールド', desc: '遠距離ダメージ -80% / アーマー +3 / 最大HP +45 / ノックバック +25% / 【特殊】遠距離被弾時25%で受けるダメージ分HP回復',
+      stats: { rangedCut: 0.80, armorFlat: 3, maxHpFlat: 45, knockbackBonus: 0.25 }
     },
     {
       id: 'weapon_special_vampire_sword', slot: 'weapon', rarity: 'special', series: 'vampire', icon: '🗡️',
-      name: 'ヴァンパイアソード', desc: '攻撃力 +20% / 会心率 +8% / 弾速 +8% / 【特殊】攻撃命中時10%でHP3回復（吸血）',
-      stats: { mightMult: 0.20, critBonus: 0.08, projSpeedMult: 0.08 }
+      name: 'ヴァンパイアソード', desc: '攻撃力 +32% / 会心率 +10% / 弾速 +12% / 攻撃範囲 +12% / 【特殊】攻撃命中時10%でHP3回復（吸血）',
+      stats: { mightMult: 0.32, critBonus: 0.10, projSpeedMult: 0.12, areaBonus: 0.12 }
     }
   ];
 

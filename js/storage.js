@@ -38,6 +38,17 @@ window.PBStorage = (() => {
     settings: {
       muted: false,
       bgm: true
+    },
+    daily: {
+      lastLoginDate: '',
+      loginStreak: 0,
+      loginClaimedDate: '',
+      missionDate: '',
+      missions: {
+        play: { progress: 0, target: 1, claimed: false, reward: 1500, title: 'ゲームを1回プレイする', icon: '🎮' },
+        kill: { progress: 0, target: 250, claimed: false, reward: 1500, title: '敵を合計250体撃破する', icon: '👾' },
+        evolve: { progress: 0, target: 1, claimed: false, reward: 1500, title: '武器を1回進化させる', icon: '⭐' }
+      }
     }
   };
 
@@ -67,7 +78,15 @@ window.PBStorage = (() => {
           },
           redeemedCodes: Array.isArray(parsed.redeemedCodes) ? [...parsed.redeemedCodes] : [],
           bestTime: { ...(parsed.bestTime || {}) },
-          settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
+          settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) },
+          daily: {
+            ...JSON.parse(JSON.stringify(DEFAULT_SAVE.daily)),
+            ...(parsed.daily || {}),
+            missions: {
+              ...JSON.parse(JSON.stringify(DEFAULT_SAVE.daily.missions)),
+              ...(parsed.daily?.missions || {})
+            }
+          }
         };
       }
     } catch {
@@ -458,6 +477,186 @@ window.PBStorage = (() => {
     return true;
   }
 
+  // === 📅 毎日1回 ログインボーナス ＆ デイリーミッション機能 ===
+  function getTodayString(offsetDays = 0) {
+    const d = new Date();
+    if (offsetDays !== 0) {
+      d.setDate(d.getDate() + offsetDays);
+    }
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function syncDailyState(forcedToday = null) {
+    const s = get();
+    const today = forcedToday || getTodayString();
+    if (!s.daily || typeof s.daily !== 'object') {
+      s.daily = JSON.parse(JSON.stringify(DEFAULT_SAVE.daily));
+    }
+    const d = s.daily;
+
+    // ログインボーナスの日付判定＆連続ログインカウント
+    if (d.lastLoginDate !== today) {
+      if (d.lastLoginDate) {
+        const prev = new Date(d.lastLoginDate);
+        const curr = new Date(today);
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          d.loginStreak = (d.loginStreak || 0) + 1;
+        } else if (diffDays > 1) {
+          d.loginStreak = 1;
+        }
+      } else {
+        d.loginStreak = 1;
+      }
+      d.lastLoginDate = today;
+      save();
+    }
+
+    // デイリーミッションの日付判定＆0時リセット
+    if (d.missionDate !== today) {
+      d.missionDate = today;
+      d.missions = {
+        play: { progress: 0, target: 1, claimed: false, reward: 1500, title: 'ゲームを1回プレイする', icon: '🎮' },
+        kill: { progress: 0, target: 250, claimed: false, reward: 1500, title: '敵を合計250体撃破する', icon: '👾' },
+        evolve: { progress: 0, target: 1, claimed: false, reward: 1500, title: '武器を1回進化させる', icon: '⭐' }
+      };
+      save();
+    } else {
+      if (!d.missions) d.missions = {};
+      const defs = DEFAULT_SAVE.daily.missions;
+      for (const k of Object.keys(defs)) {
+        if (!d.missions[k]) {
+          d.missions[k] = { ...defs[k] };
+        }
+      }
+    }
+    return { today, daily: d };
+  }
+
+  function getDailyState() {
+    const { today, daily } = syncDailyState();
+    const isLoginClaimed = daily.loginClaimedDate === today;
+    const missions = daily.missions || {};
+    let unclaimedMissionsCount = 0;
+    for (const k of Object.keys(missions)) {
+      const m = missions[k];
+      if (m && m.progress >= m.target && !m.claimed) {
+        unclaimedMissionsCount++;
+      }
+    }
+    const hasUnclaimed = !isLoginClaimed || unclaimedMissionsCount > 0;
+    return {
+      today,
+      loginStreak: daily.loginStreak || 1,
+      loginClaimed: isLoginClaimed,
+      loginReward: 4500,
+      missions,
+      unclaimedMissionsCount,
+      hasUnclaimed
+    };
+  }
+
+  function claimDailyLogin() {
+    const { today, daily } = syncDailyState();
+    if (daily.loginClaimedDate === today) {
+      return { success: false, message: '本日のログインボーナスは既に受取済みです！' };
+    }
+    daily.loginClaimedDate = today;
+    addCoins(4500);
+    save();
+    return {
+      success: true,
+      reward: 4500,
+      streak: daily.loginStreak || 1,
+      newCoins: state.coins,
+      message: `🎉 ログインボーナス獲得！ 🪙 +4,500 G （連続 ${daily.loginStreak || 1} 日目！）`
+    };
+  }
+
+  function updateDailyMission(type, count = 1) {
+    if (!type) return;
+    const { daily } = syncDailyState();
+    const m = daily.missions?.[type];
+    if (!m) return;
+    if (m.claimed) return;
+    const oldProg = m.progress || 0;
+    m.progress = Math.min(m.target, oldProg + count);
+    if (m.progress !== oldProg) {
+      save();
+    }
+  }
+
+  function claimDailyMission(type) {
+    const { daily } = syncDailyState();
+    const m = daily.missions?.[type];
+    if (!m) return { success: false, message: 'ミッションが存在しません' };
+    if (m.claimed) return { success: false, message: '既に受け取り済みです' };
+    if (m.progress < m.target) return { success: false, message: 'まだミッション条件を達成していません' };
+    m.claimed = true;
+    addCoins(m.reward);
+    save();
+    return {
+      success: true,
+      type,
+      reward: m.reward,
+      newCoins: state.coins,
+      message: `🎯 ミッション達成！ 🪙 +${m.reward.toLocaleString()} G`
+    };
+  }
+
+  function claimAllDailyMissions() {
+    const { daily } = syncDailyState();
+    let total = 0;
+    let claimedCount = 0;
+    const missions = daily.missions || {};
+    for (const k of Object.keys(missions)) {
+      const m = missions[k];
+      if (m && m.progress >= m.target && !m.claimed) {
+        m.claimed = true;
+        total += m.reward;
+        claimedCount++;
+      }
+    }
+    if (claimedCount > 0) {
+      addCoins(total);
+      save();
+      return {
+        success: true,
+        count: claimedCount,
+        reward: total,
+        newCoins: state.coins,
+        message: `🎯 ${claimedCount}個のミッションを一括受取！ 🪙 +${total.toLocaleString()} G`
+      };
+    }
+    return { success: false, message: '受け取り可能なミッションがありません' };
+  }
+
+  function debugResetDaily(offsetDays = 0) {
+    const s = get();
+    if (!s.daily) s.daily = JSON.parse(JSON.stringify(DEFAULT_SAVE.daily));
+    if (offsetDays === 0) {
+      // 本日の受取状態のみリセット（再度ボタンを押してテストできるようにする）
+      s.daily.loginClaimedDate = '';
+      if (s.daily.missions) {
+        for (const k of Object.keys(s.daily.missions)) {
+          s.daily.missions[k].claimed = false;
+        }
+      }
+    } else {
+      // 翌日などのシミュレーション
+      const fakeToday = getTodayString(offsetDays);
+      s.daily.lastLoginDate = '';
+      s.daily.loginClaimedDate = '';
+      s.daily.missionDate = '';
+      syncDailyState(fakeToday);
+    }
+    save();
+    return getDailyState();
+  }
+
   load();
   return {
     get,
@@ -479,6 +678,12 @@ window.PBStorage = (() => {
     isCodeRedeemed,
     getRedeemedCodes,
     redeemCode,
-    removeGearItems
+    removeGearItems,
+    getDailyState,
+    claimDailyLogin,
+    updateDailyMission,
+    claimDailyMission,
+    claimAllDailyMissions,
+    debugResetDaily
   };
 })();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ポーランドボール・サバイバーズ | 2〜3人協力対応 ヴァンサバアクション</title>
   <meta name="description" content="ポーランドボールたちが各国ネタ武器＆進化で敵軍団をなぎ倒すヴァンサバライクアクション！PC・タブレット・スマホ最大3台でのオンライン協力プレイ対応。" />
-  <link rel="stylesheet" href="styles.css?v=49" />
+  <link rel="stylesheet" href="styles.css?v=50" />
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -37,6 +37,10 @@
       </div>
 
       <div class="title-actions-sub">
+        <button id="btn-daily" class="btn btn-gold btn-sm" style="position:relative;background:linear-gradient(135deg,#fef08a 0%,#fde047 100%);border-color:#ca8a04;color:#78350f;">
+          📅 デイリー
+          <span id="badge-daily-title" class="notify-badge" style="display:none;">!</span>
+        </button>
         <button id="btn-shop" class="btn btn-gold btn-sm">🛒 強化ショップ</button>
         <button id="btn-gacha" class="btn btn-emerald btn-sm">🎰 ガチャ＆装備</button>
         <button id="btn-codex" class="btn btn-sm">📖 図鑑・装備・進化</button>
@@ -189,6 +193,7 @@
         <h2>🛒 永続強化ショップ ＆ キャラ解放</h2>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="coin-pill">🪙 <span id="shop-coins">0</span></span>
+          <button id="btn-shop-daily" class="btn btn-sm" style="position:relative;background:#fef08a;border-color:#ca8a04;color:#854d0e;">📅 デイリー<span id="badge-daily-shop" class="notify-badge" style="display:none;">!</span></button>
           <button id="btn-shop-gift" class="btn btn-sm" style="background:#fef08a;border-color:#ca8a04;color:#854d0e;">🎁 コード入力</button>
           <button class="btn btn-sm" data-back="title">← もどる</button>
         </div>
@@ -207,6 +212,7 @@
         <h2>🎰 装備ガチャ ＆ ロードアウト</h2>
         <div style="display:flex;gap:8px;align-items:center;">
           <span class="coin-pill">🪙 <span id="gacha-coins">0</span></span>
+          <button id="btn-gacha-daily" class="btn btn-sm" style="position:relative;background:#fef08a;border-color:#ca8a04;color:#854d0e;">📅 デイリー<span id="badge-daily-gacha" class="notify-badge" style="display:none;">!</span></button>
           <button id="btn-gacha-gift" class="btn btn-sm" style="background:#fef08a;border-color:#ca8a04;color:#854d0e;">🎁 コード入力</button>
           <button class="btn btn-sm" data-back="title">← もどる</button>
         </div>
@@ -476,6 +482,63 @@
     </div>
   </div>
 
+  <!-- === MODAL: DAILY LOGIN & MISSIONS === -->
+  <div id="modal-daily" class="modal-backdrop">
+    <div class="modal-card" style="max-width:540px;text-align:center;position:relative;">
+      <button id="btn-x-close-daily" class="modal-close-corner" title="閉じる" aria-label="閉じる">✕</button>
+      <div style="font-size:2.4rem;line-height:1;margin-bottom:6px;">📅</div>
+      <div style="font-size:1.45rem;font-weight:900;color:#b45309;margin-bottom:2px;">毎日ログイン＆デイリーミッション</div>
+      <div style="font-size:0.84rem;font-weight:800;color:#475569;margin-bottom:14px;">
+        毎日更新！ログインで4,500 G＋ミッションで4,500 G＝1日最大 <strong>🪙 9,000 G（10連ガチャ2回分！）</strong> 獲得！
+      </div>
+
+      <!-- ログインボーナスカード -->
+      <div class="daily-login-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-weight:900;font-size:0.96rem;color:#78350f;display:flex;align-items:center;gap:6px;">
+            <span>✨ 毎日1回ログインボーナス</span>
+            <span id="daily-login-streak-badge" class="badge-streak">🔥 連続 1 日目</span>
+          </div>
+          <span style="font-size:0.76rem;font-weight:800;color:#92400e;">10連ガチャ1回分無料！</span>
+        </div>
+        <div class="daily-login-inner">
+          <div class="daily-login-reward-info">
+            <span style="font-size:2.2rem;">🪙</span>
+            <div>
+              <div style="font-size:1.55rem;font-weight:900;color:#b45309;line-height:1.1;">+4,500 G</div>
+              <div style="font-size:0.76rem;font-weight:800;color:#78350f;">ログインゴールド</div>
+            </div>
+          </div>
+          <button id="btn-claim-daily-login" class="btn btn-gold" style="min-width:130px;font-size:0.95rem;">受け取る</button>
+        </div>
+      </div>
+
+      <!-- デイリーミッション一覧 -->
+      <div style="margin-top:16px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-weight:900;font-size:0.98rem;color:var(--ink);">
+            🎯 本日のデイリーミッション (合計 🪙 4,500 G)
+          </div>
+          <button id="btn-claim-all-daily" class="btn btn-emerald btn-sm" style="font-size:0.78rem;padding:4px 10px;">✨ 一括受取</button>
+        </div>
+        <div id="daily-missions-list" class="daily-missions-list"></div>
+      </div>
+
+      <!-- フッター操作ボタン -->
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button id="btn-daily-to-gacha" class="btn btn-gold btn-sm">🎰 ガチャを引きに行く！</button>
+        <button id="btn-close-daily" class="btn btn-sm" style="min-width:110px;">閉じる</button>
+      </div>
+
+      <!-- デバッグ＆テスト用操作 -->
+      <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:0.74rem;color:#94a3b8;font-weight:800;">※動作確認用:</span>
+        <button id="btn-debug-reset-daily" class="btn btn-sm" style="font-size:0.72rem;padding:2px 8px;background:#f1f5f9;color:#64748b;">🔧 今日の受取をリセット</button>
+        <button id="btn-debug-next-day" class="btn btn-sm" style="font-size:0.72rem;padding:2px 8px;background:#f1f5f9;color:#64748b;">⏩ 翌日に進める（ミッション更新確認）</button>
+      </div>
+    </div>
+  </div>
+
   <!-- === MODAL: SPEECH PALETTE === -->
   <div id="modal-speech-palette" class="modal-backdrop">
     <div class="modal-card" style="max-width:540px;text-align:center;position:relative;">
@@ -501,12 +564,12 @@
   <script src="lib/qrcode.min.js"></script>
 
   <!-- Game Modules -->
-  <script src="js/data.js?v=49"></script>
-  <script src="js/polandballRenderer.js?v=49"></script>
-  <script src="js/audio.js?v=49"></script>
-  <script src="js/storage.js?v=49"></script>
-  <script src="js/network.js?v=49"></script>
-  <script src="js/engine.js?v=49"></script>
-  <script src="js/main.js?v=49"></script>
+  <script src="js/data.js?v=50"></script>
+  <script src="js/polandballRenderer.js?v=50"></script>
+  <script src="js/audio.js?v=50"></script>
+  <script src="js/storage.js?v=50"></script>
+  <script src="js/network.js?v=50"></script>
+  <script src="js/engine.js?v=50"></script>
+  <script src="js/main.js?v=50"></script>
 </body>
 </html>

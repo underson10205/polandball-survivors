@@ -335,10 +335,9 @@ window.PBEngine = (() => {
       if (evo) damage *= 1.25;
     }
     if (w.id === 'hockey_puck') {
-      const basePucks = lv >= 3 ? 2 : 1;
-      count = Math.min(3, Math.max(1, basePucks + (evo ? 1 : 0) + pStats.amount));
-      pierce = (b.pierce || 4) + Math.floor(lv / 2) + (evo ? 6 : 0);
-      if (evo) damage *= 1.15;
+      count = Math.min(5, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 1 : 0) + pStats.amount));
+      pierce = (b.pierce || 6) + lv * 2 + (evo ? 12 : 0);
+      if (evo) damage *= 1.20;
     }
 
     return {
@@ -448,6 +447,7 @@ window.PBEngine = (() => {
     Storage.save();
     tryUnlockAch('first_play');
     if (config.mode !== 'solo') tryUnlockAch('coop_play');
+    Storage.updateDailyMission('play', 1);
 
     Audio.ensure();
     const initialBgm = (state.customBgm && state.customBgm !== 'auto') ? state.customBgm : stage.id;
@@ -1473,8 +1473,8 @@ window.PBEngine = (() => {
             damage: ws.damage,
             pierce: ws.pierce,
             knockback: ws.knockback,
-            bounces: w.evolved ? 6 : 4,
-            life: w.evolved ? 3.0 : 2.8,
+            bounces: w.evolved ? 8 : 5,
+            life: w.evolved ? 3.6 : 3.0,
             spin: 0,
             hitSet: new Map()
           });
@@ -2117,6 +2117,7 @@ window.PBEngine = (() => {
 
     state.kills++;
     Storage.recordEnemyKill(e.type);
+    Storage.updateDailyMission('kill', 1);
     const save = Storage.get();
     save.totalKills++;
     if (save.totalKills >= 100) tryUnlockAch('kills_100');
@@ -2885,6 +2886,7 @@ window.PBEngine = (() => {
         w.evolved = true;
         state.evolvedCount++;
         Storage.recordWeaponSeen(w.id, true);
+        Storage.updateDailyMission('evolve', 1);
         Audio.playSfx('evolve');
         tryUnlockAch('first_evolve');
         if (state.evolvedCount >= 3) tryUnlockAch('three_evolves');
