@@ -748,15 +748,16 @@ window.PBEngine = (() => {
         p.dashDirX = mag > 0.1 ? mx : p.lookX;
         p.dashDirY = mag > 0.1 ? my : p.lookY;
         Audio.playSfx('dash');
-        spawnBurst(p.x, p.y, '#38bdf8', 8);
+        spawnBurst(p.x, p.y, p.vampireHelm ? '#d946ef' : '#38bdf8', p.vampireHelm ? 12 : 8);
         if (state.mode === 'coop_host') broadcastFx({ sfx: 'dash' });
       }
       inp.dash = false;
 
       if (p.dashTime > 0) {
         p.dashTime -= dt;
-        p.vx = p.dashDirX * stats.speed * 2.85;
-        p.vy = p.dashDirY * stats.speed * 2.85;
+        const dashSpeedMult = p.vampireHelm ? (2.85 * 1.5) : 2.85; // ヴァンパイアヘルムでダッシュ移動距離1.5倍！
+        p.vx = p.dashDirX * stats.speed * dashSpeedMult;
+        p.vy = p.dashDirY * stats.speed * dashSpeedMult;
       } else {
         p.vx = mx * stats.speed;
         p.vy = my * stats.speed;
@@ -2075,13 +2076,13 @@ window.PBEngine = (() => {
       addFloatingText(e.x + (Math.random() - 0.5) * 14, e.y - e.radius, `${finalDmg}`, isCrit ? '#fde047' : '#ffffff', isCrit);
     }
 
-    // ヴァンパイアソード: 攻撃命中時 10%の確率で 1 HP回復（吸血）
+    // ヴァンパイアソード: 攻撃命中時 10%の確率で 2 HP回復（吸血）
     if (player && player.vampireSword && player.hp < player.maxHp && (player.vampireDrainCd || 0) <= 0) {
       if (Math.random() < 0.10) {
-        player.hp = Math.min(player.maxHp, player.hp + 1);
+        player.hp = Math.min(player.maxHp, player.hp + 2);
         player.vampireDrainCd = 0.04;
         if (state.texts.length < MAX_TEXTS) {
-          addFloatingText(player.x + (Math.random() - 0.5) * 16, player.y - 24, '🩸 +1', '#ec4899', false);
+          addFloatingText(player.x + (Math.random() - 0.5) * 16, player.y - 24, '🩸 +2', '#ec4899', false);
         }
       }
     }

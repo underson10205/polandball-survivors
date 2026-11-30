@@ -1893,7 +1893,7 @@ window.PBData = (() => {
     // === 🧛 期間限定イベント：ヴァンパイアシリーズ（ランク: スペシャル） ===
     {
       id: 'head_special_vampire_helm', slot: 'head', rarity: 'special', series: 'vampire', icon: '🦇',
-      name: 'ヴァンパイアヘルム', desc: 'CD -10% / 移動速度 +8% / 会心率 +6% / 【特殊】キャラの頭横からコウモリ翼が生えて羽ばたく！',
+      name: 'ヴァンパイアヘルム', desc: 'CD -10% / 移動速度 +8% / 会心率 +6% / 【特殊】コウモリ翼羽ばたき ＆ ダッシュ移動距離1.5倍！',
       stats: { cooldownMult: -0.10, speedMult: 0.08, critBonus: 0.06 }
     },
     {
@@ -1908,7 +1908,7 @@ window.PBData = (() => {
     },
     {
       id: 'weapon_special_vampire_sword', slot: 'weapon', rarity: 'special', series: 'vampire', icon: '🗡️',
-      name: 'ヴァンパイアソード', desc: '攻撃力 +20% / 会心率 +8% / 弾速 +8% / 【特殊】攻撃命中時10%でHP1回復（吸血）',
+      name: 'ヴァンパイアソード', desc: '攻撃力 +20% / 会心率 +8% / 弾速 +8% / 【特殊】攻撃命中時10%でHP2回復（吸血）',
       stats: { mightMult: 0.20, critBonus: 0.08, projSpeedMult: 0.08 }
     }
   ];
