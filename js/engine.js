@@ -327,7 +327,8 @@ window.PBEngine = (() => {
     }
     if (w.id === 'puukko') {
       count = Math.min(6, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 2 : 0) + pStats.amount));
-      pierce = (b.pierce || 3) + Math.floor(lv / 2) + (evo ? 6 : 0);
+      pierce = (b.pierce || 99) + (evo ? 99 : 0);
+      if (evo) damage *= 1.35;
     }
     if (w.id === 'maracas') {
       const baseNoteCount = [3, 4, 4, 5, 5][Math.min(4, Math.max(0, lv - 1))];
@@ -2415,8 +2416,8 @@ window.PBEngine = (() => {
                   if (e2.id === e.id) return;
                   damageEnemy(e2, splashDmg, ownerP, pr.weapon, pr.x, pr.y, 110);
                 });
-              } else if (pr.kind === 'puukko' && pr.evolved) {
-                spawnBurst(pr.x, pr.y, '#38bdf8', 5);
+              } else if (pr.kind === 'puukko') {
+                spawnBurst(pr.x, pr.y, pr.evolved ? '#38bdf8' : '#bae6fd', pr.evolved ? 5 : 3);
               } else if (pr.kind === 'hockey_puck') {
                 Audio.playSfx('click');
                 if (pr.evolved) spawnBurst(pr.x, pr.y, '#facc15', 6);

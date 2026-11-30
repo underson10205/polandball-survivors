@@ -851,16 +851,16 @@ window.PBData = (() => {
       evolvePassive: 'salmiakki',
       evolvedName: '白死の狙撃刀',
       evolvedIcon: '❄️',
-      evolvedDesc: 'シモ・ヘイヘの魂が宿る白銀の霊刃！極寒吹雪を伴いながら無数の高速氷刃が敵を貫通狙撃！',
-      desc: '最寄りの敵へ高速で投げ放つ鋭利なフィンランド伝統猟刀。敵を刺し貫いて出血ダメージ！',
+      evolvedDesc: 'シモ・ヘイヘの魂が宿る白銀の霊刃！極寒吹雪を伴いながら無数の高速氷刃が敵を完全貫通狙撃！',
+      desc: '最寄りの敵へ一直線に高速投擲！進化前から敵の群れを完全貫通してなぎ倒すフィンランド伝統猟刀！',
       color: '#002f6c',
       type: 'knife_throw',
-      base: { damage: 26, cooldown: 0.95, count: 1, speed: 520, area: 1.0, pierce: 3, knockback: 85 },
+      base: { damage: 28, cooldown: 0.92, count: 1, speed: 560, area: 1.0, pierce: 99, knockback: 90 },
       levelUp: [
         '投擲数 +1 ＆ ダメージUP',
-        '弾速・貫通力 +2 ＆ クールダウン短縮',
+        '弾速UP ＆ クールダウン短縮',
         '投擲数 +1 ＆ クリティカル率上昇',
-        '【MAX】超連射・貫通刃で敵陣を一網打尽！'
+        '【MAX】猛スピードで敵軍団を一直線に刺し貫く！'
       ]
     },
     maracas: {
