@@ -8,7 +8,14 @@ window.PBEngine = (() => {
 
   const MAX_WEAPONS = 6;
   const MAX_PASSIVES = 6;
-  const ENEMY_CAP = 210;
+  function getEnemyCap(t) {
+    if (t < 180) {
+      return Math.round(180 + (t / 180) * 30); // 180 -> 210
+    }
+    // 3 min to 6 min: ramp up from 210 to 350! (Vampire Survivors end-game horde rush)
+    const progress = Math.min(1, (t - 180) / 180);
+    return Math.round(210 + progress * 140);
+  }
   const MAX_PROJECTILES = 160;
   const MAX_ZONES = 18;
   const MAX_PARTICLES = 90;
@@ -1364,9 +1371,9 @@ window.PBEngine = (() => {
     const activePlayers = state.players.filter(p => !p.disconnected).length || 1;
     const diff = state.stage.difficulty * (1 + (activePlayers - 1) * 0.55) * dCfg.enemyHpMult;
     const bossDiff = state.stage.difficulty * (1 + (activePlayers - 1) * 0.95) * dCfg.bossHpMult;
-    // Gentler mid-to-late mob HP ramp so Normal feels rewarding and Easy feels breezy!
-    const midRamp = t > 55 ? Math.pow((t - 55) / 80, 1.88) * 2.05 : 0;
-    const timeMult = 1 + t / 88 + midRamp;
+    // Balanced mob HP ramp so late-game massive hordes can be mowed down satisfyingly!
+    const midRamp = t > 60 ? Math.pow((t - 60) / 95, 1.45) * 1.55 : 0;
+    const timeMult = 1 + t / 85 + midRamp;
 
     // Stage-specific Mid-bosses at 90s, 180s, 270s!
     const stageMidIds = state.stage.midBosses || ['boss_viking', 'boss_prussia', 'boss_ufo'];
@@ -1403,16 +1410,61 @@ window.PBEngine = (() => {
       triggerBossAlert(`🚨 強化${fDef?.name || '最終ボス'}出現！`);
     }
 
-    // Regular wave spawns
+    // Regular wave spawns (3:00〜6:00 Vampire Survivors late-game horde surge!)
     const stageSpawnMult = state.stage.spawnMult || 1.0;
-    const spawnCap = 11.5 * stageSpawnMult;
-    const spawnRate = Math.min(spawnCap, (1.55 + t / 42) * (1 + (activePlayers - 1) * 0.35) * dCfg.spawnMult * stageSpawnMult);
+    let baseRate;
+    if (t < 180) {
+      // 0 ~ 3 min: steady build-up from 2.0 to 7.8 spawns/sec
+      baseRate = 2.0 + (t / 180) * 5.8;
+    } else {
+      // 3 ~ 6 min: exponential horde surge from 7.8 up to 27 spawns/sec!
+      const surge = Math.min(1, (t - 180) / 180);
+      baseRate = 7.8 + Math.pow(surge, 1.25) * 19.2;
+    }
+    const coopMult = 1 + (activePlayers - 1) * 0.35;
+    const spawnRate = baseRate * coopMult * dCfg.spawnMult * stageSpawnMult;
+    const curCap = getEnemyCap(t);
+
     state.spawnAccum += dt * spawnRate;
-    while (state.spawnAccum >= 1 && state.enemies.length < ENEMY_CAP) {
+    while (state.spawnAccum >= 1 && state.enemies.length < curCap) {
       state.spawnAccum -= 1;
       const pool = getWavePool(t, state.stage.id);
-      const id = pool[Math.floor(Math.random() * pool.length)];
+      let id = pool[Math.floor(Math.random() * pool.length)];
+
+      // After 3 min (180s), cap regular shooters on screen to at most 4
+      if (t >= 180 && Data.ENEMIES[id]?.shooter) {
+        const currentShooters = state.enemies.filter(e => e.shooter && !e.isBoss).length;
+        if (currentShooters >= 4) {
+          const nonShooters = pool.filter(candId => !Data.ENEMIES[candId]?.shooter);
+          if (nonShooters.length > 0) {
+            id = nonShooters[Math.floor(Math.random() * nonShooters.length)];
+          }
+        }
+      }
+
       spawnEnemy(id, diff * timeMult);
+    }
+
+    // Periodic horde wave rushes every 30s between 3 min and 6 min!
+    if (t >= 180 && t < state.stage.duration) {
+      if (Math.floor(t) % 30 === 0 && Math.floor(t - dt) % 30 !== 0) {
+        const surgeCount = Math.min(14, Math.max(8, Math.round(8 + ((t - 180) / 180) * 6)));
+        const pool = getWavePool(t, state.stage.id).filter(mId => !Data.ENEMIES[mId]?.shooter);
+        const leadP = state.players.find(p => !p.downed) || state.players[0];
+        if (leadP) {
+          for (let s = 0; s < surgeCount; s++) {
+            if (state.enemies.length >= curCap) break;
+            const a = (s * Math.PI * 2) / surgeCount + Math.random() * 0.2;
+            const spawnDist = 420 + Math.random() * 80;
+            const mobId = pool[Math.floor(Math.random() * pool.length)];
+            spawnEnemy(mobId, diff * timeMult * 0.72, {
+              x: leadP.x + Math.cos(a) * spawnDist,
+              y: leadP.y + Math.sin(a) * spawnDist
+            });
+          }
+          addFloatingText(leadP.x, leadP.y - 40, '⚠️ 敵軍団の猛攻ラッシュ!!', '#ef4444', true);
+        }
+      }
     }
   }
 
@@ -1421,42 +1473,48 @@ window.PBEngine = (() => {
       // Stage 6: 月面基地 — ローバー・月面ウサギ重装兵・コスモノートソ連兵・流星クレーター・月面モノリス
       if (t < 45) return ['moon_rover', 'moon_rover', 'lunar_rabbit', 'meteor_ball', 'meteor_ball', 'mali_ball'];
       if (t < 130) return ['moon_rover', 'lunar_rabbit', 'meteor_ball', 'astro_soviet', 'monolith_slab', 'mali_ball'];
-      if (t < 230) return ['moon_rover', 'lunar_rabbit', 'lunar_rabbit', 'meteor_ball', 'astro_soviet', 'monolith_slab', 'monolith_slab'];
-      return ['moon_rover', 'lunar_rabbit', 'meteor_ball', 'astro_soviet', 'astro_soviet', 'monolith_slab', 'monolith_slab', 'mali_ball'];
+      if (t < 180) return ['moon_rover', 'lunar_rabbit', 'lunar_rabbit', 'meteor_ball', 'astro_soviet', 'monolith_slab', 'monolith_slab'];
+      // 3分以降: 遠距離兵を抑え、猛突進のウサギ兵＆ローバー＆隕石ボールが押し寄せる！
+      return ['moon_rover', 'moon_rover', 'lunar_rabbit', 'lunar_rabbit', 'meteor_ball', 'meteor_ball', 'monolith_slab', 'astro_soviet', 'mali_ball'];
     }
     if (stageId === 'inferno') {
       // Stage 5: 深淵のマグマ魔境 — ネパール魔獣・オハイオ怪物・チリワーム・バチカン審判魔導・ダークキューブ
       if (t < 45) return ['nepal_demon', 'nepal_demon', 'ohio_monster', 'chile_snake', 'chile_snake', 'mali_ball'];
       if (t < 130) return ['nepal_demon', 'ohio_monster', 'chile_snake', 'vatican_mage', 'dark_cube', 'mali_ball'];
-      if (t < 230) return ['nepal_demon', 'ohio_monster', 'ohio_monster', 'chile_snake', 'vatican_mage', 'dark_cube', 'dark_cube'];
-      return ['nepal_demon', 'ohio_monster', 'chile_snake', 'vatican_mage', 'vatican_mage', 'dark_cube', 'dark_cube', 'mali_ball'];
+      if (t < 180) return ['nepal_demon', 'ohio_monster', 'ohio_monster', 'chile_snake', 'vatican_mage', 'dark_cube', 'dark_cube'];
+      // 3分以降: 魔導弾を抑え、凶暴なネパール魔獣＆オハイオ＆チリワームの大群突撃！
+      return ['nepal_demon', 'nepal_demon', 'ohio_monster', 'ohio_monster', 'chile_snake', 'chile_snake', 'dark_cube', 'vatican_mage', 'mali_ball'];
     }
     if (stageId === 'desert') {
       // Stage 4: 黄金の古代砂漠 — サウジ・トルコ・古代ミイラ・モロッコ・マリ・砂漠石壁・疾風
       if (t < 50) return ['saudi_ball', 'saudi_ball', 'turkey_ball', 'morocco_ball', 'mali_ball'];
       if (t < 130) return ['saudi_ball', 'turkey_ball', 'morocco_ball', 'egypt_mummy', 'mali_ball', 'speed_ball'];
-      if (t < 230) return ['saudi_ball', 'turkey_ball', 'morocco_ball', 'egypt_mummy', 'kazakh_brick', 'mali_ball', 'speed_ball'];
-      return ['saudi_ball', 'turkey_ball', 'morocco_ball', 'egypt_mummy', 'kazakh_brick', 'speed_ball', 'mali_ball'];
+      if (t < 180) return ['saudi_ball', 'turkey_ball', 'morocco_ball', 'egypt_mummy', 'kazakh_brick', 'mali_ball', 'speed_ball'];
+      // 3分以降: ミイラの呪弾を抑え、サウジ・トルコ・モロッコ・疾風ボールが怒涛の進軍！
+      return ['saudi_ball', 'saudi_ball', 'turkey_ball', 'turkey_ball', 'morocco_ball', 'speed_ball', 'kazakh_brick', 'egypt_mummy', 'mali_ball'];
     }
     if (stageId === 'space') {
       // Stage 3: 宇宙軌道 — 韓国・エイリアン・イスラエルキューブ・サイバードローン・カザフブリック・宇宙砲台
       if (t < 50) return ['korea_ball', 'korea_ball', 'alien_ball', 'space_drone', 'space_drone', 'mali_ball'];
       if (t < 140) return ['korea_ball', 'alien_ball', 'space_drone', 'turret_ball', 'israel_cube', 'mali_ball'];
-      if (t < 240) return ['korea_ball', 'alien_ball', 'space_drone', 'israel_cube', 'kazakh_brick', 'turret_ball', 'mali_ball'];
-      return ['korea_ball', 'alien_ball', 'space_drone', 'israel_cube', 'kazakh_brick', 'turret_ball', 'mali_ball'];
+      if (t < 180) return ['korea_ball', 'alien_ball', 'space_drone', 'israel_cube', 'kazakh_brick', 'turret_ball', 'mali_ball'];
+      // 3分以降: 砲撃を抑え、大量のサイバードローンとエイリアン大群が殺到！
+      return ['alien_ball', 'alien_ball', 'space_drone', 'space_drone', 'space_drone', 'israel_cube', 'kazakh_brick', 'korea_ball', 'mali_ball'];
     }
     if (stageId === 'sky') {
       // Stage 2: 成層圏スカイウェイ — ブラジル・アルゼンチン・コロンビア・カメルーン・対空砲台・超ターボ
       if (t < 50) return ['brazil_ball', 'brazil_ball', 'argentina_ball', 'cameroon_ball', 'speed_ball', 'mali_ball'];
       if (t < 130) return ['brazil_ball', 'argentina_ball', 'colombia_ball', 'cameroon_ball', 'speed_ball', 'turret_ball', 'mali_ball'];
-      if (t < 230) return ['brazil_ball', 'argentina_ball', 'colombia_ball', 'speed_ball', 'turret_ball', 'cameroon_ball', 'mali_ball'];
-      return ['brazil_ball', 'argentina_ball', 'colombia_ball', 'speed_ball', 'turret_ball', 'cameroon_ball', 'mali_ball'];
+      if (t < 180) return ['brazil_ball', 'argentina_ball', 'colombia_ball', 'speed_ball', 'turret_ball', 'cameroon_ball', 'mali_ball'];
+      // 3分以降: 対空砲を抑え、ブラジル・アルゼンチン・コロンビア・高速ターボが空を埋め尽くす！
+      return ['brazil_ball', 'brazil_ball', 'argentina_ball', 'argentina_ball', 'colombia_ball', 'speed_ball', 'cameroon_ball', 'turret_ball', 'mali_ball'];
     }
     // Stage 1: ヨーロッパ大草原 — ギリシャ・スイス傭兵・オーストリア貴族・バイキング・ローグ・海賊
     if (t < 40) return ['greece_ball', 'greece_ball', 'slime_ball', 'pirate_ball', 'mali_ball'];
     if (t < 110) return ['greece_ball', 'swiss_ball', 'austria_ball', 'viking_ball', 'pirate_ball', 'mali_ball'];
-    if (t < 220) return ['greece_ball', 'swiss_ball', 'austria_ball', 'viking_ball', 'pirate_ball', 'mali_ball'];
-    return ['greece_ball', 'swiss_ball', 'austria_ball', 'viking_ball', 'pirate_ball', 'mali_ball'];
+    if (t < 180) return ['greece_ball', 'swiss_ball', 'austria_ball', 'viking_ball', 'pirate_ball', 'mali_ball'];
+    // 3分以降: 貴族の遠距離弾を抑え、ローグ・海賊・バイキング・ギリシャ歩兵の押し寄せる波！
+    return ['greece_ball', 'greece_ball', 'swiss_ball', 'viking_ball', 'viking_ball', 'slime_ball', 'pirate_ball', 'austria_ball', 'mali_ball'];
   }
 
   function spawnEnemy(id, scale = 1, customPos = null) {
@@ -1598,7 +1656,7 @@ window.PBEngine = (() => {
       }
 
       // Boss Summoner AI (Stage Mid-Boss Summoners & Final Boss Phase 2!)
-      if (e.summoner && (!e.isFinalBoss || e.phase2) && state.enemies.length < ENEMY_CAP - 6) {
+      if (e.summoner && (!e.isFinalBoss || e.phase2) && state.enemies.length < getEnemyCap(state.time) - 6) {
         e.summonCd -= dt;
         if (e.summonCd <= 0) {
           e.summonCd = e.isFinalBoss ? 7.5 : 8.5;
@@ -1663,8 +1721,20 @@ window.PBEngine = (() => {
               state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, r: 8, damage: Math.round(e.damage * 0.65), life: 3.0, color: bCol });
             }
           } else {
-            e.shootCd = 2.9;
-            state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(baseA) * 195, vy: Math.sin(baseA) * 195, r: 6.5, damage: e.damage, life: 2.8, color: '#facc15' });
+            // Regular mob shooting: lower frequency after 3 minutes (4.6s vs 2.9s) & cap active bullets
+            e.shootCd = state.time >= 180 ? 4.6 : 2.9;
+            const regBulletCount = state.enemyBullets.filter(b => !b.isBoss).length;
+            if (regBulletCount < (state.time >= 180 ? 8 : 14)) {
+              state.enemyBullets.push({
+                x: e.x, y: e.y,
+                vx: Math.cos(baseA) * (state.time >= 180 ? 175 : 195),
+                vy: Math.sin(baseA) * (state.time >= 180 ? 175 : 195),
+                r: 6.5,
+                damage: e.damage,
+                life: 2.6,
+                color: '#facc15'
+              });
+            }
           }
         }
       }
