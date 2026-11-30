@@ -127,6 +127,10 @@ window.PBAudio = (() => {
         tone(150, 0.26, 'sawtooth', 0.28, 70);
         noise(0.18, 0.2);
         break;
+      case 'earth':
+        noise(0.12, 0.22);
+        tone(140, 0.16, 'triangle', 0.28, 55);
+        break;
       case 'levelup':
         [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, 'square', 0.25, null, i * 0.065));
         break;

@@ -229,18 +229,18 @@ window.PBData = (() => {
       id: 'mozambique',
       name: 'モザンビーク',
       en: 'Mozambique',
-      tagline: '国旗に刻まれしカラシニコフの猛火！',
-      lore: '世界で唯一、国旗にAK-47突撃銃とクワと本が刻まれた誇り高きボール！圧倒的な連射弾幕と農耕の持久力で敵を制圧する。',
-      startWeapon: 'ak47',
+      tagline: '国旗に刻まれし不屈の大地と開拓の魂！',
+      lore: '国旗に農業を象徴するクワと教育の本、そして防衛の銃が刻まれた誇り高きボール！大地を耕す重厚なクワで地割れを走らせ、敵軍を足元から粉砕する。',
+      startWeapon: 'hoe',
       unlockCost: 950,
-      stats: { maxHp: 135, speed: 198, might: 1.15, cooldown: 0.88, area: 1.08, amount: 1, armor: 1, regen: 0.35, magnet: 90, xpMult: 1.10 },
-      passiveDesc: '全武器の発射数 +1 / 攻撃力 +15% / クールダウン -12%',
+      stats: { maxHp: 115, speed: 200, might: 1.08, cooldown: 0.96, area: 1.12, amount: 0, armor: 1, regen: 0.20, magnet: 105, xpMult: 1.05 },
+      passiveDesc: '攻撃範囲 +12% / 攻撃力 +8% / アーマー +1',
       badgeColor: '#007a3d',
-      special: '🔫 国旗のAK-47を見よ！撃ちまくれ！',
+      special: '🌾 大地を耕し、未来を切り拓く！',
       levelQuotes: [
-        '🔫 カラシニコフの連射速度アップだ！',
-        '🌾 クワを振るい、銃を取れ！',
-        '📖 知識と火力のコンビネーション！'
+        '🌾 クワの一撃で大地を揺るがせろ！',
+        '📖 学びと大地の力で強くなる！',
+        '🥜 豊穣のカシューナッツパワー！'
       ]
     }
   ];
@@ -411,10 +411,10 @@ window.PBData = (() => {
       name: '黄金カシューナッツ',
       icon: '🥜',
       maxLevel: 5,
-      desc: '弾速 +8%/Lv ＆ 攻撃力 +7%/Lv（カラシニコフ進化素材）',
-      stat: 'projSpeedAndMight',
+      desc: '攻撃範囲 +8%/Lv ＆ 攻撃力 +7%/Lv（大地のクワ進化素材）',
+      stat: 'areaAndMight',
       perLevel: 1,
-      evolves: 'ak47'
+      evolves: 'hoe'
     }
   };
 
@@ -739,24 +739,24 @@ window.PBData = (() => {
         '【MAX】両舷の斉射火力＆爆風が最大強化！'
       ]
     },
-    ak47: {
-      id: 'ak47',
-      name: 'カラシニコフ',
-      icon: '🔫',
+    hoe: {
+      id: 'hoe',
+      name: '大地のクワ',
+      icon: '⛏️',
       maxLevel: 5,
       evolvePassive: 'cashew',
-      evolvedName: '解放のAK-47ストーム',
-      evolvedIcon: '💥',
-      evolvedDesc: '黄金の超連射ライフル弾が扇状に嵐のごとく連射され、敵軍を穴だらけに粉砕する！',
-      desc: '最も近い敵へ向かって高速の徹甲ライフル弾をバースト連射！高弾速＆多段ヒット。',
+      evolvedName: '豊穣の黄金クレバス',
+      evolvedIcon: '🌟',
+      evolvedDesc: '大地が十文字・星型に大破砕！黄金の岩石破片と豊穣エネルギーが敵の群れを足元から粉砕する！',
+      desc: '大地にクワを打ち込み、亀裂（アース・フィッシャー）を走らせて足元から敵軍を粉砕！',
       color: '#007a3d',
-      type: 'rifle',
-      base: { damage: 18, cooldown: 0.65, count: 3, speed: 720, area: 1.0, pierce: 2 },
+      type: 'fissure',
+      base: { damage: 24, cooldown: 1.35, count: 1, speed: 360, area: 1.0, pierce: 4, knockback: 120 },
       levelUp: [
-        'バースト連射数 +1 ＆ 威力UP',
-        '貫通力 +1 ＆ クールダウン短縮',
-        'バースト連射数 +1 ＆ 弾速大幅UP',
-        '【MAX】威力・連射数・貫通力が極限強化！'
+        '地割れ本数 +1 ＆ ダメージUP',
+        '地割れの長さ・範囲 +20% ＆ 貫通数 +2',
+        '地割れ本数 +1 ＆ クールダウン短縮',
+        '【MAX】威力・範囲・地割れ速度が極限強化！'
       ]
     }
   };

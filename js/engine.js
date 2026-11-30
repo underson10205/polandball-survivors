@@ -229,8 +229,8 @@ window.PBEngine = (() => {
         areaMult += 0.08 * lvl;
         regenBonus += 0.35 * lvl;
       }
-      if (def.stat === 'projSpeedAndMight') {
-        projSpeedMult += 0.08 * lvl;
+      if (def.stat === 'areaAndMight') {
+        areaMult += 0.08 * lvl;
         mightMult += 0.07 * lvl;
       }
     }
@@ -293,6 +293,10 @@ window.PBEngine = (() => {
       pierce = (b.pierce || 12) + (lv - 1) * 3 + (evo ? 99 : 0);
       duration = Math.max(2.8, duration * (evo ? 1.15 : 1.0));
       if (evo) count = Math.min(4, Math.max(3, 3 + pStats.amount));
+    }
+    if (w.id === 'hoe') {
+      count = Math.min(4, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 1 : 0) + pStats.amount));
+      pierce = (b.pierce || 4) + lv * 2 + (evo ? 8 : 0);
     }
 
     return {
@@ -1295,27 +1299,45 @@ window.PBEngine = (() => {
         break;
       }
 
-      case 'rifle': {
-        // Mozambique: Kalashnikov burst rifle & AK-47 Storm!
-        Audio.playSfx('slash');
-        const burstCount = w.evolved ? Math.min(10, ws.count + 4) : ws.count;
-        const spreadStep = w.evolved ? 0.09 : 0.07;
-        for (let i = 0; i < burstCount; i++) {
-          const a = baseAngle + (i - (burstCount - 1) / 2) * spreadStep;
+      case 'fissure': {
+        // Mozambique: Earth Fissure / Agricultural Hoe ground slam!
+        Audio.playSfx('earth');
+        const count = w.evolved ? Math.min(4, Math.max(2, ws.count)) : Math.min(3, ws.count);
+        const dirA = target ? baseAngle : Math.atan2(p.lookY, p.lookX);
+
+        for (let i = 0; i < count; i++) {
+          let a;
+          if (w.evolved && count >= 4) {
+            a = dirA + (i * Math.PI) / 2; // 4-way cross crevasse!
+          } else if (w.evolved && count === 2) {
+            a = dirA + (i === 0 ? -0.32 : 0.32);
+          } else {
+            a = dirA + (i - (count - 1) / 2) * 0.28;
+          }
+
           pushProjectile({
             id: state.nextEid++,
-            kind: 'ak47',
+            kind: 'hoe_fissure',
             evolved: w.evolved,
             owner: p.pid,
             weapon: w,
-            x: p.x + Math.cos(a) * 20,
-            y: p.y + Math.sin(a) * 20,
+            x: p.x,
+            y: p.y,
+            startX: p.x,
+            startY: p.y,
+            angle: a,
             vx: Math.cos(a) * ws.speed,
             vy: Math.sin(a) * ws.speed,
-            radius: (w.evolved ? 12 : 9.5) * ws.area,
+            speed: ws.speed,
+            length: 0,
+            maxLength: (w.evolved ? 240 : 190) * ws.area,
+            radius: (w.evolved ? 22 : 17) * ws.area,
             damage: ws.damage,
-            pierce: w.evolved ? 99 : ws.pierce,
-            life: 1.35,
+            pierce: ws.pierce,
+            knockback: ws.knockback,
+            life: (w.evolved ? 0.90 : 0.70) * (p.computedStats?.durationMult || 1),
+            maxLife: (w.evolved ? 0.90 : 0.70) * (p.computedStats?.durationMult || 1),
+            nodes: [{ x: p.x, y: p.y }],
             hitSet: new Map()
           });
         }
@@ -1982,50 +2004,101 @@ window.PBEngine = (() => {
         pr.spin += dt * (pr.evolved ? 14 : 11);
       } else if (pr.kind === 'caravel') {
         pr.spin += dt * 9;
+      } else if (pr.kind === 'hoe_fissure') {
+        if (pr.length < pr.maxLength) {
+          const step = pr.speed * dt;
+          pr.length = Math.min(pr.maxLength, pr.length + step);
+          pr.x = pr.startX + Math.cos(pr.angle) * pr.length;
+          pr.y = pr.startY + Math.sin(pr.angle) * pr.length;
+
+          const lastNode = pr.nodes[pr.nodes.length - 1];
+          const dist = Math.hypot(pr.x - lastNode.x, pr.y - lastNode.y);
+          if (dist >= 26 && pr.nodes.length < 12) {
+            const perpA = pr.angle + Math.PI / 2;
+            const jitter = (Math.random() - 0.5) * 16 * (pr.evolved ? 1.3 : 1.0);
+            pr.nodes.push({
+              x: pr.x + Math.cos(perpA) * jitter,
+              y: pr.y + Math.sin(perpA) * jitter
+            });
+            if (state.particles.length < 160) {
+              state.particles.push({
+                x: pr.x,
+                y: pr.y,
+                vx: (Math.random() - 0.5) * 50,
+                vy: -Math.random() * 60 - 20,
+                r: Math.random() * 2.8 + 2,
+                color: pr.evolved ? '#fde047' : '#78350f',
+                life: 0.32,
+                maxLife: 0.32
+              });
+            }
+          }
+        }
       }
 
-      if (!(pr.kind === 'baguette' && pr.evolved)) {
+      if (!(pr.kind === 'baguette' && pr.evolved) && pr.kind !== 'hoe_fissure') {
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
       }
 
       // Fast spatial-grid hit checks!
       const ownerP = getPlayerByPid(pr.owner) || state.players[0];
-      forEachEnemyNear(pr.x, pr.y, pr.radius, (e) => {
-        const prevHit = pr.hitSet.get(e.id) || 0;
-        if (state.time - prevHit < 0.24) return;
-        const dx = e.x - pr.x;
-        const dy = e.y - pr.y;
-        const sumR = pr.radius + e.radius;
-        if (dx * dx + dy * dy < sumR * sumR) {
-          pr.hitSet.set(e.id, state.time);
-          if (pr.kind === 'missile') {
-            explodeMissile(pr, ownerP);
-            pr.pierce = 0;
-            return false;
-          } else {
-            damageEnemy(e, pr.damage, ownerP, pr.weapon, pr.x, pr.y, pr.knockback || 100);
-            if (pr.kind === 'caravel' && pr.blastRadius) {
-              const splashR = pr.blastRadius;
-              if (state.novas.length < 18) {
-                state.novas.push({ x: pr.x, y: pr.y, radius: 10, maxRadius: splashR, evolved: pr.evolved, life: 0.19, maxLife: 0.19, isBlast: true });
-              }
-              const splashDmg = Math.round(pr.damage * (pr.evolved ? 0.55 : 0.4));
-              forEachEnemyNear(pr.x, pr.y, splashR, (e2) => {
-                if (e2.id === e.id) return;
-                const sdx = e2.x - pr.x;
-                const sdy = e2.y - pr.y;
-                const sSum = splashR + e2.radius;
-                if (sdx * sdx + sdy * sdy < sSum * sSum) {
-                  damageEnemy(e2, splashDmg, ownerP, pr.weapon, pr.x, pr.y, 120);
-                }
-              });
+      if (pr.kind === 'hoe_fissure') {
+        for (let n = 0; n < pr.nodes.length; n++) {
+          const node = pr.nodes[n];
+          forEachEnemyNear(node.x, node.y, pr.radius, (e) => {
+            const prevHit = pr.hitSet.get(e.id) || 0;
+            if (state.time - prevHit < 0.28) return;
+            const dx = e.x - node.x;
+            const dy = e.y - node.y;
+            const sumR = pr.radius + e.radius;
+            if (dx * dx + dy * dy < sumR * sumR) {
+              pr.hitSet.set(e.id, state.time);
+              damageEnemy(e, pr.damage, ownerP, pr.weapon, node.x, node.y, pr.knockback || 120);
+              spawnBurst(node.x, node.y, pr.evolved ? '#facc15' : '#854d0e', 3);
+              pr.pierce--;
+              if (pr.pierce <= 0) return false;
             }
-            pr.pierce--;
-            if (pr.pierce <= 0) return false;
-          }
+          });
+          if (pr.pierce <= 0) break;
         }
-      });
+      } else {
+        forEachEnemyNear(pr.x, pr.y, pr.radius, (e) => {
+          const prevHit = pr.hitSet.get(e.id) || 0;
+          if (state.time - prevHit < 0.24) return;
+          const dx = e.x - pr.x;
+          const dy = e.y - pr.y;
+          const sumR = pr.radius + e.radius;
+          if (dx * dx + dy * dy < sumR * sumR) {
+            pr.hitSet.set(e.id, state.time);
+            if (pr.kind === 'missile') {
+              explodeMissile(pr, ownerP);
+              pr.pierce = 0;
+              return false;
+            } else {
+              damageEnemy(e, pr.damage, ownerP, pr.weapon, pr.x, pr.y, pr.knockback || 100);
+              if (pr.kind === 'caravel' && pr.blastRadius) {
+                const splashR = pr.blastRadius;
+                if (state.novas.length < 18) {
+                  state.novas.push({ x: pr.x, y: pr.y, radius: 10, maxRadius: splashR, evolved: pr.evolved, life: 0.19, maxLife: 0.19, isBlast: true });
+                }
+                const splashDmg = Math.round(pr.damage * (pr.evolved ? 0.55 : 0.4));
+                forEachEnemyNear(pr.x, pr.y, splashR, (e2) => {
+                  if (e2.id === e.id) return;
+                  const sdx = e2.x - pr.x;
+                  const sdy = e2.y - pr.y;
+                  const sSum = splashR + e2.radius;
+                  if (sdx * sdx + sdy * sdy < sSum * sSum) {
+                    damageEnemy(e2, splashDmg, ownerP, pr.weapon, pr.x, pr.y, 120);
+                  }
+                });
+              }
+              pr.pierce--;
+              if (pr.pierce <= 0) return false;
+            }
+          }
+        });
+      }
       if (pr.pierce <= 0) state.projectiles.splice(i, 1);
     }
   }
@@ -3758,6 +3831,98 @@ window.PBEngine = (() => {
 
     // 7. Player Projectiles (cached emoji drawImage -> ZERO text rasterization per frame!)
     for (const pr of state.projectiles) {
+      if (pr.kind === 'hoe_fissure') {
+        const minX = Math.min(pr.startX, pr.x);
+        const maxX = Math.max(pr.startX, pr.x);
+        const minY = Math.min(pr.startY, pr.y);
+        const maxY = Math.max(pr.startY, pr.y);
+        if (maxX < cx - cullX - 60 || minX > cx + cullX + 60 || maxY < cy - cullY - 60 || minY > cy + cullY + 60) continue;
+
+        ctx.save();
+        const alpha = Math.max(0, Math.min(1, pr.life / (pr.maxLife * 0.28)));
+        ctx.globalAlpha = alpha;
+
+        // 1. Outer cracked fissure glow / ground shadow
+        ctx.strokeStyle = pr.evolved ? 'rgba(234, 179, 8, 0.85)' : '#451a03';
+        ctx.lineWidth = pr.evolved ? 12 : 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pr.nodes[0].x, pr.nodes[0].y);
+        for (let k = 1; k < pr.nodes.length; k++) {
+          ctx.lineTo(pr.nodes[k].x, pr.nodes[k].y);
+        }
+        ctx.lineTo(pr.x, pr.y);
+        ctx.stroke();
+
+        // 2. Inner deep earth fissure
+        ctx.strokeStyle = pr.evolved ? '#fef08a' : '#1c1917';
+        ctx.lineWidth = pr.evolved ? 5.5 : 4;
+        ctx.beginPath();
+        ctx.moveTo(pr.nodes[0].x, pr.nodes[0].y);
+        for (let k = 1; k < pr.nodes.length; k++) {
+          ctx.lineTo(pr.nodes[k].x, pr.nodes[k].y);
+        }
+        ctx.lineTo(pr.x, pr.y);
+        ctx.stroke();
+
+        // 3. Erupting rock shards / golden crystals along crack nodes
+        for (let k = 1; k < pr.nodes.length; k++) {
+          const nd = pr.nodes[k];
+          const spikeH = (k % 2 === 0 ? 12 : 9) * (pr.evolved ? 1.4 : 1.0);
+          ctx.fillStyle = pr.evolved ? '#facc15' : '#78350f';
+          ctx.strokeStyle = '#1a1d26';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(nd.x - 6, nd.y);
+          ctx.lineTo(nd.x, nd.y - spikeH);
+          ctx.lineTo(nd.x + 6, nd.y);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          if (pr.evolved && k % 2 === 1) {
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(nd.x, nd.y - spikeH - 3, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 4. Hoe strike animation at start point during first 0.22s
+        if (pr.maxLife - pr.life < 0.22) {
+          const hoeProgress = (pr.maxLife - pr.life) / 0.22;
+          const swingAngle = pr.angle - 0.95 + hoeProgress * 0.95;
+          const sx = pr.nodes[0].x;
+          const sy = pr.nodes[0].y;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(swingAngle);
+          // Wooden handle
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-20, 0);
+          ctx.lineTo(16, 0);
+          ctx.stroke();
+          // Hoe blade
+          ctx.fillStyle = pr.evolved ? '#fde047' : '#94a3b8';
+          ctx.strokeStyle = '#1a1d26';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(14, -9);
+          ctx.lineTo(21, -9);
+          ctx.lineTo(23, 11);
+          ctx.lineTo(13, 11);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        continue;
+      }
+
       if (Math.abs(pr.x - cx) > cullX + 40 || Math.abs(pr.y - cy) > cullY + 40) continue;
       ctx.save();
       ctx.translate(pr.x, pr.y);
@@ -3906,39 +4071,6 @@ window.PBEngine = (() => {
         ctx.fillStyle = pr.evolved ? '#fef9c3' : '#94a3b8';
         ctx.beginPath();
         ctx.arc(-pr.radius * 0.28, -pr.radius * 0.28, pr.radius * 0.25, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (pr.kind === 'ak47') {
-        const a = Math.atan2(pr.vy, pr.vx);
-        ctx.rotate(a);
-        // Supersonic tracer wake
-        ctx.fillStyle = pr.evolved ? 'rgba(250, 204, 21, 0.45)' : 'rgba(249, 115, 22, 0.4)';
-        ctx.beginPath();
-        ctx.moveTo(-pr.radius * 2.8, 0);
-        ctx.lineTo(-pr.radius * 0.4, -pr.radius * 0.45);
-        ctx.lineTo(-pr.radius * 0.4, pr.radius * 0.45);
-        ctx.closePath();
-        ctx.fill();
-        // High-velocity rifle bullet (copper / gold jacket)
-        ctx.fillStyle = pr.evolved ? '#facc15' : '#ea580c';
-        ctx.strokeStyle = '#1a1d26';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(pr.radius * 1.6, 0);
-        ctx.lineTo(pr.radius * 0.5, -pr.radius * 0.65);
-        ctx.lineTo(-pr.radius * 1.2, -pr.radius * 0.65);
-        ctx.lineTo(-pr.radius * 1.2, pr.radius * 0.65);
-        ctx.lineTo(pr.radius * 0.5, pr.radius * 0.65);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // Bullet core highlight
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.moveTo(pr.radius * 1.2, 0);
-        ctx.lineTo(pr.radius * 0.4, -pr.radius * 0.25);
-        ctx.lineTo(-pr.radius * 0.6, -pr.radius * 0.25);
-        ctx.lineTo(-pr.radius * 0.6, pr.radius * 0.25);
-        ctx.lineTo(pr.radius * 0.4, pr.radius * 0.25);
-        ctx.closePath();
         ctx.fill();
       }
       ctx.restore();
