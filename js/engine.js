@@ -10,11 +10,11 @@ window.PBEngine = (() => {
   const MAX_PASSIVES = 6;
   function getEnemyCap(t) {
     if (t < 180) {
-      return Math.round(180 + (t / 180) * 30); // 180 -> 210
+      return Math.round(180 + (t / 180) * 40); // 180 -> 220
     }
-    // 3 min to 6 min: ramp up from 210 to 350! (Vampire Survivors end-game horde rush)
+    // 3 min to 6 min: ramp up from 220 to 440! (True Vampire Survivors end-game horde rush)
     const progress = Math.min(1, (t - 180) / 180);
-    return Math.round(210 + progress * 140);
+    return Math.round(220 + progress * 220);
   }
   const MAX_PROJECTILES = 160;
   const MAX_ZONES = 18;
@@ -240,6 +240,18 @@ window.PBEngine = (() => {
         areaMult += 0.08 * lvl;
         mightMult += 0.07 * lvl;
       }
+      if (def.stat === 'critAndMight') {
+        critChance += 0.08 * lvl;
+        mightMult += 0.06 * lvl;
+      }
+      if (def.stat === 'mightAndProjSpeed') {
+        mightMult += 0.09 * lvl;
+        projSpeedMult += 0.08 * lvl;
+      }
+      if (def.stat === 'maxHpAndRegen') {
+        maxHpBonus += 25 * lvl;
+        regenBonus += 0.40 * lvl;
+      }
     }
 
     if (p.synergyActive) {
@@ -304,6 +316,17 @@ window.PBEngine = (() => {
     if (w.id === 'hoe') {
       count = Math.min(4, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 1 : 0) + pStats.amount));
       pierce = (b.pierce || 4) + lv * 2 + (evo ? 8 : 0);
+    }
+    if (w.id === 'puukko') {
+      count = Math.min(6, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 2 : 0) + pStats.amount));
+      pierce = (b.pierce || 3) + Math.floor(lv / 2) + (evo ? 6 : 0);
+    }
+    if (w.id === 'maracas') {
+      count = Math.min(16, Math.max(6, b.count + (lv - 1) * 2 + (evo ? 4 : 0) + pStats.amount * 2));
+    }
+    if (w.id === 'hockey_puck') {
+      count = Math.min(5, Math.max(1, b.count + Math.floor((lv - 1) / 2) + (evo ? 1 : 0) + pStats.amount));
+      pierce = (b.pierce || 6) + lv * 2 + (evo ? 12 : 0);
     }
 
     return {
@@ -393,7 +416,8 @@ window.PBEngine = (() => {
         choicesByPid: {},
         pickedByPid: {}
       },
-      chestPending: false
+      chestPending: false,
+      customBgm: config.customBgm || null
     };
 
     guestInterp = { enemies: new Map(), players: new Map(), lastSnap: null };
@@ -414,7 +438,8 @@ window.PBEngine = (() => {
     if (config.mode !== 'solo') tryUnlockAch('coop_play');
 
     Audio.ensure();
-    Audio.startBgm(stage.id);
+    const initialBgm = (state.customBgm && state.customBgm !== 'auto') ? state.customBgm : stage.id;
+    Audio.startBgm(initialBgm);
 
     if (rafId) cancelAnimationFrame(rafId);
     lastFrameTs = performance.now();
@@ -1350,14 +1375,120 @@ window.PBEngine = (() => {
         }
         break;
       }
+
+      case 'knife_throw': {
+        // Finland: Puukko Hunting Knife rapid throw!
+        Audio.playSfx('slash');
+        const count = ws.count;
+        const dirA = target ? baseAngle : Math.atan2(p.lookY, p.lookX);
+        for (let i = 0; i < count; i++) {
+          const a = count === 1 ? dirA : dirA + (i - (count - 1) / 2) * 0.16;
+          pushProjectile({
+            id: state.nextEid++,
+            kind: 'puukko',
+            evolved: w.evolved,
+            owner: p.pid,
+            weapon: w,
+            x: p.x + Math.cos(a) * 14,
+            y: p.y + Math.sin(a) * 14,
+            vx: Math.cos(a) * ws.speed,
+            vy: Math.sin(a) * ws.speed,
+            angle: a,
+            radius: (w.evolved ? 15 : 12) * ws.area,
+            damage: ws.damage,
+            pierce: ws.pierce,
+            knockback: ws.knockback,
+            life: 1.25,
+            hitSet: new Map()
+          });
+        }
+        break;
+      }
+
+      case 'maracas_pulse': {
+        // Mexico: Maracas fiesta soundwaves & chili sparks!
+        Audio.playSfx('click');
+        const count = ws.count;
+        const baseRot = (state.time * 3.5) % (Math.PI * 2);
+        for (let i = 0; i < count; i++) {
+          const a = baseRot + (i * Math.PI * 2) / count;
+          pushProjectile({
+            id: state.nextEid++,
+            kind: 'maracas_pulse',
+            evolved: w.evolved,
+            owner: p.pid,
+            weapon: w,
+            x: p.x + Math.cos(a) * 16,
+            y: p.y + Math.sin(a) * 16,
+            vx: Math.cos(a) * ws.speed,
+            vy: Math.sin(a) * ws.speed,
+            baseAngle: a,
+            radius: (w.evolved ? 16 : 13) * ws.area,
+            blastRadius: (w.evolved ? 52 : 36) * ws.area,
+            damage: ws.damage,
+            pierce: ws.pierce,
+            knockback: ws.knockback,
+            life: 1.15,
+            age: 0,
+            hitSet: new Map()
+          });
+        }
+        break;
+      }
+
+      case 'ricochet_puck': {
+        // Canada: Fast bouncing vulcanized rubber hockey puck!
+        Audio.playSfx('hit');
+        const count = ws.count;
+        const dirA = target ? baseAngle : Math.atan2(p.lookY, p.lookX);
+        for (let i = 0; i < count; i++) {
+          const a = count === 1 ? dirA : dirA + (i - (count - 1) / 2) * 0.22;
+          pushProjectile({
+            id: state.nextEid++,
+            kind: 'hockey_puck',
+            evolved: w.evolved,
+            owner: p.pid,
+            weapon: w,
+            x: p.x + Math.cos(a) * 18,
+            y: p.y + Math.sin(a) * 18,
+            vx: Math.cos(a) * ws.speed,
+            vy: Math.sin(a) * ws.speed,
+            radius: (w.evolved ? 15 : 12) * ws.area,
+            damage: ws.damage,
+            pierce: ws.pierce,
+            knockback: ws.knockback,
+            bounces: w.evolved ? 10 : 6,
+            life: 3.4,
+            spin: 0,
+            hitSet: new Map()
+          });
+        }
+        break;
+      }
     }
   }
 
   function syncActiveBgm() {
     if (!state) return;
+    if (state.customBgm && state.customBgm !== 'auto') {
+      if (Audio.getCurrentTrack() !== state.customBgm) {
+        Audio.setBgmMode(state.customBgm);
+        if (state.mode === 'coop_host') broadcastFx({ bgm: state.customBgm });
+      }
+      return;
+    }
     let targetTrack = state.stage.id;
-    if (state.enemies.some(e => e.isFinalBoss)) targetTrack = 'finalboss';
-    else if (state.enemies.some(e => e.isMidBoss)) targetTrack = 'midboss';
+    if (state.enemies.some(e => e.isFinalBoss)) {
+      targetTrack = (state.stage.id === 'inferno' || state.stage.id === 'moon') ? 'boss_dominus' : 'finalboss';
+    } else if (state.enemies.some(e => e.isMidBoss)) {
+      targetTrack = 'midboss';
+    } else if (state.time >= 210) {
+      // Climax battle frenzy during 3:30+ swarm surge!
+      if (state.stage.id === 'moon' || state.stage.id === 'space') targetTrack = 'battle_megalovania';
+      else if (state.stage.id === 'inferno') targetTrack = 'battle_symphonic';
+      else if (state.stage.id === 'desert') targetTrack = 'battle_glamour';
+      else targetTrack = 'battle_spear_hero';
+    }
     if (Audio.getCurrentTrack() !== targetTrack) {
       Audio.setBgmMode(targetTrack);
       if (state.mode === 'coop_host') broadcastFx({ bgm: targetTrack });
@@ -1414,12 +1545,12 @@ window.PBEngine = (() => {
     const stageSpawnMult = state.stage.spawnMult || 1.0;
     let baseRate;
     if (t < 180) {
-      // 0 ~ 3 min: steady build-up from 2.0 to 7.8 spawns/sec
-      baseRate = 2.0 + (t / 180) * 5.8;
+      // 0 ~ 3 min: steady build-up from 2.2 to 8.5 spawns/sec
+      baseRate = 2.2 + (t / 180) * 6.3;
     } else {
-      // 3 ~ 6 min: exponential horde surge from 7.8 up to 27 spawns/sec!
+      // 3 ~ 6 min: massive horde surge from 8.5 up to 34 spawns/sec!
       const surge = Math.min(1, (t - 180) / 180);
-      baseRate = 7.8 + Math.pow(surge, 1.25) * 19.2;
+      baseRate = 8.5 + Math.pow(surge, 1.15) * 25.5;
     }
     const coopMult = 1 + (activePlayers - 1) * 0.35;
     const spawnRate = baseRate * coopMult * dCfg.spawnMult * stageSpawnMult;
@@ -1445,10 +1576,10 @@ window.PBEngine = (() => {
       spawnEnemy(id, diff * timeMult);
     }
 
-    // Periodic horde wave rushes every 30s between 3 min and 6 min!
+    // Periodic horde wave rushes every 25s between 3 min and 6 min!
     if (t >= 180 && t < state.stage.duration) {
-      if (Math.floor(t) % 30 === 0 && Math.floor(t - dt) % 30 !== 0) {
-        const surgeCount = Math.min(14, Math.max(8, Math.round(8 + ((t - 180) / 180) * 6)));
+      if (Math.floor(t) % 25 === 0 && Math.floor(t - dt) % 25 !== 0) {
+        const surgeCount = Math.min(24, Math.max(12, Math.round(12 + ((t - 180) / 180) * 12)));
         const pool = getWavePool(t, state.stage.id).filter(mId => !Data.ENEMIES[mId]?.shooter);
         const leadP = state.players.find(p => !p.downed) || state.players[0];
         if (leadP) {
@@ -2104,6 +2235,60 @@ window.PBEngine = (() => {
             }
           }
         }
+      } else if (pr.kind === 'puukko') {
+        pr.angle = Math.atan2(pr.vy, pr.vx);
+        if (state.particles.length < 160 && Math.random() < 0.35) {
+          state.particles.push({
+            x: pr.x,
+            y: pr.y,
+            vx: -pr.vx * 0.04 + (Math.random() - 0.5) * 12,
+            vy: -pr.vy * 0.04 + (Math.random() - 0.5) * 12,
+            r: Math.random() * 2 + 1.2,
+            color: pr.evolved ? '#38bdf8' : '#e0f2fe',
+            life: 0.22,
+            maxLife: 0.22
+          });
+        }
+      } else if (pr.kind === 'maracas_pulse') {
+        pr.age = (pr.age || 0) + dt;
+        const curSpd = Math.hypot(pr.vx, pr.vy);
+        const waveA = pr.baseAngle + Math.sin(pr.age * 9) * 0.35;
+        pr.vx = Math.cos(waveA) * curSpd;
+        pr.vy = Math.sin(waveA) * curSpd;
+        if (state.particles.length < 160 && Math.random() < 0.35) {
+          state.particles.push({
+            x: pr.x,
+            y: pr.y,
+            vx: (Math.random() - 0.5) * 30,
+            vy: (Math.random() - 0.5) * 30,
+            r: Math.random() * 2.5 + 1.5,
+            color: pr.evolved ? '#facc15' : '#f97316',
+            life: 0.25,
+            maxLife: 0.25
+          });
+        }
+      } else if (pr.kind === 'hockey_puck') {
+        pr.spin += dt * 20;
+        const owner = getPlayerByPid(pr.owner) || state.players[0];
+        const halfW = Math.min(620, window.innerWidth * 0.49);
+        const halfH = Math.min(420, window.innerHeight * 0.48);
+        let bounced = false;
+        if (owner) {
+          if ((pr.x < owner.x - halfW && pr.vx < 0) || (pr.x > owner.x + halfW && pr.vx > 0)) {
+            pr.vx = -pr.vx;
+            bounced = true;
+          }
+          if ((pr.y < owner.y - halfH && pr.vy < 0) || (pr.y > owner.y + halfH && pr.vy > 0)) {
+            pr.vy = -pr.vy;
+            bounced = true;
+          }
+        }
+        if (bounced) {
+          pr.bounces = (pr.bounces || 0) - 1;
+          Audio.playSfx('click');
+          if (pr.evolved) spawnBurst(pr.x, pr.y, '#facc15', 6);
+          if (pr.bounces <= 0) pr.life = 0;
+        }
       }
 
       if (!(pr.kind === 'baguette' && pr.evolved) && pr.kind !== 'hoe_fissure') {
@@ -2162,6 +2347,19 @@ window.PBEngine = (() => {
                     damageEnemy(e2, splashDmg, ownerP, pr.weapon, pr.x, pr.y, 120);
                   }
                 });
+              } else if (pr.kind === 'maracas_pulse' && pr.blastRadius) {
+                const splashR = pr.blastRadius;
+                spawnBurst(pr.x, pr.y, pr.evolved ? '#facc15' : '#f97316', 7);
+                const splashDmg = Math.round(pr.damage * (pr.evolved ? 0.6 : 0.45));
+                forEachEnemyNear(pr.x, pr.y, splashR, (e2) => {
+                  if (e2.id === e.id) return;
+                  damageEnemy(e2, splashDmg, ownerP, pr.weapon, pr.x, pr.y, 110);
+                });
+              } else if (pr.kind === 'puukko' && pr.evolved) {
+                spawnBurst(pr.x, pr.y, '#38bdf8', 5);
+              } else if (pr.kind === 'hockey_puck') {
+                Audio.playSfx('click');
+                if (pr.evolved) spawnBurst(pr.x, pr.y, '#facc15', 6);
               }
               pr.pierce--;
               if (pr.pierce <= 0) return false;
@@ -4141,6 +4339,85 @@ window.PBEngine = (() => {
         ctx.fillStyle = pr.evolved ? '#fef9c3' : '#94a3b8';
         ctx.beginPath();
         ctx.arc(-pr.radius * 0.28, -pr.radius * 0.28, pr.radius * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (pr.kind === 'puukko') {
+        const a = typeof pr.angle === 'number' ? pr.angle : Math.atan2(pr.vy, pr.vx);
+        ctx.rotate(a);
+        // Frost glow trail
+        ctx.fillStyle = pr.evolved ? 'rgba(56, 189, 248, 0.6)' : 'rgba(224, 242, 254, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(-pr.radius * 2.2, 0);
+        ctx.lineTo(-pr.radius * 0.4, -pr.radius * 0.5);
+        ctx.lineTo(-pr.radius * 0.4, pr.radius * 0.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Puukko steel knife blade
+        ctx.fillStyle = pr.evolved ? '#bae6fd' : '#f1f5f9';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(pr.radius * 1.5, 0);
+        ctx.lineTo(-pr.radius * 0.2, -pr.radius * 0.4);
+        ctx.lineTo(-pr.radius * 0.2, pr.radius * 0.25);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Birch wooden handle
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.roundRect(-pr.radius * 1.2, -pr.radius * 0.32, pr.radius * 1.0, pr.radius * 0.64, 2);
+        ctx.fill(); ctx.stroke();
+
+      } else if (pr.kind === 'maracas_pulse') {
+        const a = Math.atan2(pr.vy, pr.vx);
+        ctx.rotate(a);
+        // Festive soundwave / fiery spark
+        ctx.fillStyle = pr.evolved ? 'rgba(250, 204, 21, 0.5)' : 'rgba(249, 115, 22, 0.4)';
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius * 1.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Maraca oval head (red/green festive stripes)
+        ctx.fillStyle = pr.evolved ? '#facc15' : '#ef4444';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(pr.radius * 0.35, 0, pr.radius * 0.75, pr.radius * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        // Handle
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.roundRect(-pr.radius * 1.1, -pr.radius * 0.2, pr.radius * 0.85, pr.radius * 0.4, 2);
+        ctx.fill(); ctx.stroke();
+
+        // Musical note / star spark
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pr.radius * 0.35, 0, pr.radius * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+
+      } else if (pr.kind === 'hockey_puck') {
+        ctx.rotate(pr.spin || 0);
+        // Frost fire trail
+        ctx.fillStyle = pr.evolved ? 'rgba(250, 204, 21, 0.4)' : 'rgba(148, 163, 184, 0.3)';
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Thick vulcanized rubber hockey puck
+        ctx.fillStyle = pr.evolved ? '#f59e0b' : '#0f172a';
+        ctx.strokeStyle = pr.evolved ? '#fde047' : '#334155';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius * 0.9, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        // Canadian red maple leaf or white ring in center
+        ctx.fillStyle = pr.evolved ? '#ffffff' : '#d80027';
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius * 0.35, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();

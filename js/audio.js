@@ -160,15 +160,28 @@ window.PBAudio = (() => {
 
   // Stage & Boss MP3 BGM Tracks (from Google Drive ゲームBGM)
   const BGM_TRACKS = {
-    title: { src: 'bgm/title.mp3?v=31', label: 'パステルハウス', volume: 0.38 },
-    meadow: { src: 'bgm/stage1_meadow.mp3', label: 'かけっこ競争', volume: 0.44 },
-    sky: { src: 'bgm/stage2_sky.mp3?v=8', label: '楽しく軽快に', volume: 0.44 },
-    space: { src: 'bgm/stage3_space.mp3', label: 'Warp_Area', volume: 0.44 },
-    desert: { src: 'bgm/stage4_desert.mp3', label: 'shuffle_shuffle', volume: 0.44 },
-    inferno: { src: 'bgm/stage5_inferno.mp3?v=32', label: 'Moment', volume: 0.45 },
-    moon: { src: 'bgm/stage6_moon.mp3?v=33', label: '作戦会議', volume: 0.45 },
-    midboss: { src: 'bgm/boss_mid.mp3', label: 'Will_you_still_cry_', volume: 0.46 },
-    finalboss: { src: 'bgm/boss_final.mp3', label: '全てを創造する者「Dominus_Deus」', volume: 0.48 }
+    title: { src: 'bgm/title.mp3?v=44', label: 'パステルハウス (Title)', volume: 0.38 },
+    meadow: { src: 'bgm/stage1_meadow.mp3', label: 'かけっこ競争 (Meadow)', volume: 0.44 },
+    sky: { src: 'bgm/stage2_sky.mp3?v=8', label: '楽しく軽快に (Skyway)', volume: 0.44 },
+    space: { src: 'bgm/stage3_space.mp3', label: 'Warp_Area (Space)', volume: 0.44 },
+    desert: { src: 'bgm/stage4_desert.mp3', label: 'shuffle_shuffle (Desert)', volume: 0.44 },
+    inferno: { src: 'bgm/stage5_inferno.mp3?v=32', label: 'Moment (Inferno)', volume: 0.45 },
+    moon: { src: 'bgm/stage6_moon.mp3?v=33', label: '作戦会議 (Moon)', volume: 0.45 },
+    midboss: { src: 'bgm/boss_mid.mp3', label: 'Will_you_still_cry_ (MidBoss)', volume: 0.46 },
+    finalboss: { src: 'bgm/boss_final.mp3', label: '全てを創造する者「Dominus_Deus」', volume: 0.48 },
+    battle_symphonic: { src: 'bgm/battle_symphonic.mp3?v=44', label: '激闘交響曲 (Symphonic Battle)', volume: 0.46 },
+    battle_megalovania: { src: 'bgm/battle_megalovania.mp3?v=44', label: '決戦のメガロ (Sans Battle)', volume: 0.46 },
+    battle_spear_hero: { src: 'bgm/battle_spear_hero.mp3?v=44', label: '正義の槍 (Heroic Spear)', volume: 0.46 },
+    battle_glamour: { src: 'bgm/battle_glamour.mp3?v=44', label: '華麗なるスター (Glamour Battle)', volume: 0.46 },
+    boss_dominus: { src: 'bgm/boss_dominus_overture.mp3?v=44', label: '神の序曲 (Dominus Overture)', volume: 0.48 },
+    sp_borderlight: { src: 'bgm/sp_borderlight.mp3?v=44', label: 'ボーダーライト (Borderlight)', volume: 0.44 },
+    sp_rain_bullets: { src: 'bgm/sp_rain_bullets.mp3?v=44', label: '弾丸の雨 (Rain of Bullets)', volume: 0.44 },
+    fun_carnival: { src: 'bgm/fun_carnival.mp3?v=44', label: 'カーニバル・フィエスタ (Carnival)', volume: 0.44 },
+    scifi_cosmos: { src: 'bgm/scifi_cosmos.mp3?v=44', label: 'コスモ・フロンティア (Sci-Fi Cosmos)', volume: 0.44 },
+    map_adventure: { src: 'bgm/map_adventure.mp3?v=44', label: '大冒険の旅立ち (Adventure Map)', volume: 0.44 },
+    ct_wind_field: { src: 'bgm/ct_wind_field.mp3?v=44', label: '風の憧憬・草原 (Wind of Time)', volume: 0.44 },
+    daily_life: { src: 'bgm/daily_life.mp3?v=44', label: 'とある日常 (Daily Life)', volume: 0.42 },
+    rabbit_cafe: { src: 'bgm/rabbit_cafe.mp3?v=44', label: 'うさぎのカフェテリア (Rabbit Cafe)', volume: 0.42 }
   };
 
   const audioPool = {};
@@ -280,6 +293,10 @@ window.PBAudio = (() => {
     return BGM_TRACKS[key]?.label || '';
   }
 
+  function getAllTracks() {
+    return Object.entries(BGM_TRACKS).map(([id, t]) => ({ id, label: t.label }));
+  }
+
   return {
     ensure: () => {
       const ac = ensure();
@@ -293,6 +310,7 @@ window.PBAudio = (() => {
     setMuted,
     setBgmEnabled,
     getTrackLabel,
+    getAllTracks,
     getCurrentTrack: () => currentTrackKey,
     isMuted: () => muted,
     isBgmEnabled: () => bgmEnabled

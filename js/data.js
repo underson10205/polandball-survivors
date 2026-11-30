@@ -242,6 +242,60 @@ window.PBData = (() => {
         '📖 学びと大地の力で強くなる！',
         '🥜 豊穣のカシューナッツパワー！'
       ]
+    },
+    {
+      id: 'finland',
+      name: 'フィンランド',
+      en: 'Finland',
+      tagline: '白夜の孤高スナイパー＆極寒サウナ魂！',
+      lore: '極寒の森で静かに獲物を待つ孤高のボール。鋭いプッコ猟刀の連撃と凍てつく吹雪で敵を寄せ付けない。「Perkele!」',
+      startWeapon: 'puukko',
+      unlockCost: 1100,
+      stats: { maxHp: 112, speed: 206, might: 1.15, cooldown: 0.88, area: 1.05, amount: 0, armor: 1, regen: 0.25, magnet: 90, xpMult: 1.05 },
+      passiveDesc: 'クリティカル率 +10% / 移動速度 +6% / 攻撃力 +15%',
+      badgeColor: '#002f6c',
+      special: '🇫🇮 Perkele!! 白死の魂を見よ！',
+      levelQuotes: [
+        '❄️ Perkele! サウナで温まる暇もない！',
+        '☕ 激濃ブラックコーヒー補給完了！',
+        '🍬 サルミアッキの洗礼を受けよ！'
+      ]
+    },
+    {
+      id: 'mexico',
+      name: 'メキシコ',
+      en: 'Mexico',
+      tagline: 'ソンブレロ＆情熱マラカスのフィエスタ！',
+      lore: '陽気なソンブレロとヒゲがトレードマーク！リズムに合わせて激しくマラカスを振ると、激辛チリスパークと衝撃音波が全方位に炸裂する！「¡Viva México!」',
+      startWeapon: 'maracas',
+      unlockCost: 1250,
+      stats: { maxHp: 118, speed: 202, might: 1.10, cooldown: 0.94, area: 1.20, amount: 0, armor: 0, regen: 0.35, magnet: 110, xpMult: 1.10 },
+      passiveDesc: '攻撃範囲 +20% / 移動速度 +5% / 回収範囲 +15%',
+      badgeColor: '#006847',
+      special: '🇲🇽 ¡Viva México! アミーゴ、フィエスタの時間だ！',
+      levelQuotes: [
+        '🌮 タコスパワー全開！¡Ándale!',
+        '🪇 マラカスのリズムに合わせて踊れ！',
+        '🌶️ 激辛ハラペーニョで火を吹くぜ！'
+      ]
+    },
+    {
+      id: 'canada',
+      name: 'カナダ',
+      en: 'Canada',
+      tagline: '礼儀正しき極北の木こり＆剛速球パック！',
+      lore: 'モコモコの耳当て付き毛皮帽（トラッパーハット）を被った心優しきボール。「ごめんね（Sorry）！」と言いながら超剛速球のアイスホッケーパックを乱射し敵陣を粉砕する！',
+      startWeapon: 'hockey_puck',
+      unlockCost: 1400,
+      stats: { maxHp: 135, speed: 196, might: 1.12, cooldown: 0.92, area: 1.10, amount: 1, armor: 2, regen: 0.50, magnet: 100, xpMult: 1.05 },
+      passiveDesc: '発射数 +1 / 最大HP +35 / HP自然回復 +0.5/秒',
+      badgeColor: '#d80027',
+      special: '🇨🇦 Sorry, not sorry! メープル激流アタック！',
+      levelQuotes: [
+        '🪓 ごめんね（Sorry）！でも容赦はしないよ！',
+        '🍁 メープルシロップは万能薬さ！',
+        '🏒 スラップショット炸裂！'
+      ]
     }
   ];
 
@@ -415,6 +469,36 @@ window.PBData = (() => {
       stat: 'areaAndMight',
       perLevel: 1,
       evolves: 'hoe'
+    },
+    salmiakki: {
+      id: 'salmiakki',
+      name: '特製サルミアッキ',
+      icon: '🍬',
+      maxLevel: 5,
+      desc: 'クリティカル率 +8%/Lv ＆ 攻撃力 +6%/Lv（プッコ猟刀進化素材）',
+      stat: 'critAndMight',
+      perLevel: 1,
+      evolves: 'puukko'
+    },
+    jalapeno: {
+      id: 'jalapeno',
+      name: '激辛ハラペーニョ',
+      icon: '🌶️',
+      maxLevel: 5,
+      desc: '全武器の攻撃力 +9%/Lv ＆ 弾速 +8%/Lv（熱狂のマラカス進化素材）',
+      stat: 'mightAndProjSpeed',
+      perLevel: 1,
+      evolves: 'maracas'
+    },
+    poutine: {
+      id: 'poutine',
+      name: '極上プーティン',
+      icon: '🍟',
+      maxLevel: 5,
+      desc: '最大HP +25/Lv ＆ HP回復 +0.4/秒/Lv（弾丸ホッケーパック進化素材）',
+      stat: 'maxHpAndRegen',
+      perLevel: 1,
+      evolves: 'hockey_puck'
     }
   };
 
@@ -757,6 +841,66 @@ window.PBData = (() => {
         '地割れの長さ・範囲 +20% ＆ 貫通数 +2',
         '地割れ本数 +1 ＆ クールダウン短縮',
         '【MAX】威力・範囲・地割れ速度が極限強化！'
+      ]
+    },
+    puukko: {
+      id: 'puukko',
+      name: 'プッコ猟刀',
+      icon: '🗡️',
+      maxLevel: 5,
+      evolvePassive: 'salmiakki',
+      evolvedName: '白死の狙撃刀',
+      evolvedIcon: '❄️',
+      evolvedDesc: 'シモ・ヘイヘの魂が宿る白銀の霊刃！極寒吹雪を伴いながら無数の高速氷刃が敵を貫通狙撃！',
+      desc: '最寄りの敵へ高速で投げ放つ鋭利なフィンランド伝統猟刀。敵を刺し貫いて出血ダメージ！',
+      color: '#002f6c',
+      type: 'knife_throw',
+      base: { damage: 26, cooldown: 0.95, count: 1, speed: 520, area: 1.0, pierce: 3, knockback: 85 },
+      levelUp: [
+        '投擲数 +1 ＆ ダメージUP',
+        '弾速・貫通力 +2 ＆ クールダウン短縮',
+        '投擲数 +1 ＆ クリティカル率上昇',
+        '【MAX】超連射・貫通刃で敵陣を一網打尽！'
+      ]
+    },
+    maracas: {
+      id: 'maracas',
+      name: '熱狂のマラカス',
+      icon: '🪇',
+      maxLevel: 5,
+      evolvePassive: 'jalapeno',
+      evolvedName: '狂乱のマリアッチ・フィエスタ',
+      evolvedIcon: '🎉',
+      evolvedDesc: '全方位に激辛チリ花火とマリアッチ音波が炸裂！画面全体を巻き込む超爆発カーニバル！',
+      desc: 'リズム良くマラカスを振り、周囲に炎のチリスパーク音波を波状に拡散！',
+      color: '#006847',
+      type: 'maracas_pulse',
+      base: { damage: 22, cooldown: 1.25, count: 6, speed: 280, area: 1.0, pierce: 2, knockback: 110 },
+      levelUp: [
+        '音波スパーク数 +2 ＆ ダメージUP',
+        '攻撃範囲 +20% ＆ 爆発半径拡大',
+        '音波スパーク数 +2 ＆ クールダウン短縮',
+        '【MAX】全方位360度への爆発フィエスタ！'
+      ]
+    },
+    hockey_puck: {
+      id: 'hockey_puck',
+      name: '弾丸ホッケーパック',
+      icon: '🏒',
+      maxLevel: 5,
+      evolvePassive: 'poutine',
+      evolvedName: '伝説のスタンレー・パック',
+      evolvedIcon: '🏆',
+      evolvedDesc: '黄金のトロフィーオーラを纏った超光速パックが画面中を跳ね回り大爆発連鎖！',
+      desc: '硬質ゴムのパックを剛速球でスマッシュ！敵や画面端で激しく跳ね返る超バウンド弾！',
+      color: '#d80027',
+      type: 'ricochet_puck',
+      base: { damage: 28, cooldown: 1.45, count: 1, speed: 480, area: 1.0, pierce: 6, knockback: 140 },
+      levelUp: [
+        '発射数 +1 ＆ 跳ね返り回数 +2',
+        '弾速 +20% ＆ ダメージUP',
+        '発射数 +1 ＆ クールダウン短縮',
+        '【MAX】猛スピードで跳ね返り敵の群れを連続粉砕！'
       ]
     }
   };
@@ -1766,7 +1910,10 @@ window.PBData = (() => {
     { id: 'nippon', label: '大和魂！', icon: '🌸' },
     { id: 'arbeit', label: '仕事（Arbeit）だ', icon: '⚙️' },
     { id: 'baguette', label: 'パン食らえ！', icon: '🥖' },
-    { id: 'pasta', label: 'マンマミーア！', icon: '🍕' }
+    { id: 'pasta', label: 'マンマミーア！', icon: '🍕' },
+    { id: 'perkele', label: 'Perkele!', icon: '❄️' },
+    { id: 'fiesta', label: '¡Fiesta!', icon: '🪇' },
+    { id: 'maple', label: 'Sorry, eh?', icon: '🍁' }
   ];
 
   const HEAL_ITEMS = [

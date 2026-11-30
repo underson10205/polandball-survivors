@@ -13,6 +13,7 @@
   let selectedChar = 'poland';
   let selectedStage = 'meadow';
   let selectedDifficulty = 'normal';
+  let selectedBgm = 'auto';
   let activeCodexTab = 'weapons';
   let codexGearSlotFilter = 'all';
   let lastRunConfig = null;
@@ -261,6 +262,25 @@
       selectedDifficulty = id;
       renderSoloSelect();
     });
+
+    const bgmSel = $('solo-bgm-select');
+    if (bgmSel && bgmSel.options.length === 0) {
+      bgmSel.innerHTML = '';
+      const autoOpt = document.createElement('option');
+      autoOpt.value = 'auto';
+      autoOpt.textContent = '✨ ステージおすすめ (自動切替)';
+      bgmSel.appendChild(autoOpt);
+      for (const tr of Audio.getAllTracks()) {
+        const opt = document.createElement('option');
+        opt.value = tr.id;
+        opt.textContent = `🎵 ${tr.label}`;
+        bgmSel.appendChild(opt);
+      }
+      bgmSel.value = selectedBgm;
+      bgmSel.addEventListener('change', (e) => {
+        selectedBgm = e.target.value;
+      });
+    }
   }
 
   // === SHOP / CODEX / ACHIEVEMENTS ===
@@ -1836,6 +1856,19 @@
       $('pause-note').textContent = lastRunConfig?.mode === 'solo'
         ? 'ソロプレイ一時停止中'
         : '協力プレイ中は進行が止まりません（メニュー表示中）';
+
+      const pauseBgmSelect = $('pause-bgm-select');
+      if (pauseBgmSelect) {
+        pauseBgmSelect.innerHTML = '';
+        const cur = Audio.getCurrentTrack() || 'meadow';
+        for (const tr of Audio.getAllTracks()) {
+          const opt = document.createElement('option');
+          opt.value = tr.id;
+          opt.textContent = `🎵 ${tr.label}`;
+          if (tr.id === cur) opt.selected = true;
+          pauseBgmSelect.appendChild(opt);
+        }
+      }
     }
   }
 
@@ -1920,7 +1953,7 @@
 
   $('btn-start-solo').addEventListener('click', () => {
     Audio.playSfx('levelup');
-    launchMatch({ mode: 'solo', stageId: selectedStage, difficultyId: selectedDifficulty, p1Char: selectedChar });
+    launchMatch({ mode: 'solo', stageId: selectedStage, difficultyId: selectedDifficulty, p1Char: selectedChar, customBgm: selectedBgm });
   });
 
   // Co-op Room Actions (2P & 3P!)
@@ -2035,6 +2068,9 @@
     Storage.get().settings.bgm = next;
     Storage.save();
     updateSoundButtons();
+  });
+  $('pause-bgm-select')?.addEventListener('change', (e) => {
+    Audio.startBgm(e.target.value);
   });
   $('btn-quit-run').addEventListener('click', exitToTitle);
   $('btn-dash').addEventListener('pointerdown', (e) => { e.stopPropagation(); Engine.triggerDash(); });

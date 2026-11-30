@@ -79,7 +79,12 @@
         <div id="solo-diff-grid" class="diff-grid"></div>
       </div>
 
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">
+      <div>
+        <div style="font-weight:900;margin-bottom:8px;">🎵 BGMを選ぶ（ジュークボックス）</div>
+        <select id="solo-bgm-select" style="width:100%;max-width:380px;padding:9px 12px;border-radius:8px;font-weight:800;border:2px solid #cbd5e1;background:#fff;font-size:0.9rem;cursor:pointer;"></select>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
         <button id="btn-start-solo" class="btn btn-primary" style="min-width:220px;">🚀 出撃する！</button>
       </div>
     </div>
@@ -382,6 +387,10 @@
       <div style="display:flex;flex-direction:column;gap:10px;max-width:280px;margin:0 auto;width:100%;">
         <button id="btn-resume" class="btn btn-primary">▶ ゲームに戻る</button>
         <button id="btn-toggle-bgm" class="btn btn-sm">🎵 BGM: ON</button>
+        <div style="text-align:left;font-size:0.8rem;font-weight:800;color:#475569;margin-top:2px;">
+          🎵 演奏中BGMの変更:
+          <select id="pause-bgm-select" style="width:100%;margin-top:4px;padding:6px;border-radius:6px;border:1px solid #cbd5e1;font-weight:800;font-size:0.82rem;"></select>
+        </div>
         <button id="btn-quit-run" class="btn btn-sm">🏠 タイトルへ戻る</button>
       </div>
     </div>
@@ -469,12 +478,12 @@
   <script src="lib/qrcode.min.js"></script>
 
   <!-- Game Modules -->
-  <script src="js/data.js?v=43"></script>
-  <script src="js/polandballRenderer.js?v=43"></script>
-  <script src="js/audio.js?v=43"></script>
-  <script src="js/storage.js?v=43"></script>
-  <script src="js/network.js?v=43"></script>
-  <script src="js/engine.js?v=43"></script>
-  <script src="js/main.js?v=43"></script>
+  <script src="js/data.js?v=44"></script>
+  <script src="js/polandballRenderer.js?v=44"></script>
+  <script src="js/audio.js?v=44"></script>
+  <script src="js/storage.js?v=44"></script>
+  <script src="js/network.js?v=44"></script>
+  <script src="js/engine.js?v=44"></script>
+  <script src="js/main.js?v=44"></script>
 </body>
 </html>

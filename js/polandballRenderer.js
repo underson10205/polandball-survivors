@@ -1022,6 +1022,271 @@ window.PBRenderer = (() => {
         ctx.restore();
         break;
 
+      case 'finland':
+        drawFlagCircle(ctx, r, () => {
+          // White field
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r, -r, r * 2, r * 2);
+          // Blue Nordic Cross
+          ctx.fillStyle = '#002f6c';
+          // Vertical cross bar (offset to the left)
+          ctx.fillRect(-r * 0.44, -r, r * 0.42, r * 2);
+          // Horizontal cross bar
+          ctx.fillRect(-r, -r * 0.22, r * 2, r * 0.44);
+        });
+        drawEyes(ctx, r, mood === 'idle' ? 'angry' : mood, lookX, lookY, { yOffset: 0.04 });
+
+        // Nordic Ushanka Fur Winter Hat
+        ctx.save();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(1.8, r * 0.08);
+        ctx.fillStyle = '#1e293b'; // Slate navy crown
+
+        // Main Ushanka crown
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.88, -r * 0.55);
+        ctx.quadraticCurveTo(-r * 0.95, -r * 1.35, 0, -r * 1.32);
+        ctx.quadraticCurveTo(r * 0.95, -r * 1.35, r * 0.88, -r * 0.55);
+        ctx.quadraticCurveTo(0, -r * 0.65, -r * 0.88, -r * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Fluffy white/grey fur forehead flap
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.68, -r * 0.68);
+        ctx.quadraticCurveTo(-r * 0.72, -r * 1.15, 0, -r * 1.12);
+        ctx.quadraticCurveTo(r * 0.72, -r * 1.15, r * 0.68, -r * 0.68);
+        ctx.quadraticCurveTo(0, -r * 0.52, -r * 0.68, -r * 0.68);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Ear flaps hanging down on both sides
+        ctx.fillStyle = '#e2e8f0';
+        // Left flap
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.86, -r * 0.55);
+        ctx.quadraticCurveTo(-r * 1.05, -r * 0.1, -r * 0.82, r * 0.18);
+        ctx.quadraticCurveTo(-r * 0.65, -r * 0.1, -r * 0.68, -r * 0.58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Right flap
+        ctx.beginPath();
+        ctx.moveTo(r * 0.86, -r * 0.55);
+        ctx.quadraticCurveTo(r * 1.05, -r * 0.1, r * 0.82, r * 0.18);
+        ctx.quadraticCurveTo(r * 0.65, -r * 0.1, r * 0.68, -r * 0.58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Golden Finnish Lion / Nordic crest on center flap
+        drawStar(ctx, 0, -r * 0.82, 4, r * 0.14, r * 0.06, '#facc15');
+        ctx.restore();
+        break;
+
+      case 'mexico':
+        drawFlagCircle(ctx, r, () => {
+          // Vertical tricolor: Green, White, Red
+          const w = (r * 2) / 3;
+          // Left: Green
+          ctx.fillStyle = '#006847';
+          ctx.fillRect(-r, -r, w, r * 2);
+          // Middle: White
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r + w, -r, w, r * 2);
+          // Right: Red
+          ctx.fillStyle = '#ce1126';
+          ctx.fillRect(-r + w * 2, -r, w, r * 2);
+
+          // Center Coat of Arms: Eagle on Nopal Cactus
+          const emX = 0;
+          const emY = r * 0.08;
+          // Green nopal cactus pad
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.ellipse(emX, emY + r * 0.16, r * 0.14, r * 0.09, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Brown eagle
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.arc(emX, emY, r * 0.13, 0, Math.PI * 2);
+          ctx.fill();
+          // Eagle wings
+          ctx.beginPath();
+          ctx.moveTo(emX - r * 0.14, emY + r * 0.02);
+          ctx.lineTo(emX - r * 0.22, emY - r * 0.08);
+          ctx.lineTo(emX + r * 0.22, emY - r * 0.08);
+          ctx.lineTo(emX + r * 0.14, emY + r * 0.02);
+          ctx.closePath();
+          ctx.fill();
+          // Golden snake in beak
+          ctx.strokeStyle = '#eab308';
+          ctx.lineWidth = Math.max(1.2, r * 0.04);
+          ctx.beginPath();
+          ctx.arc(emX + r * 0.04, emY - r * 0.06, r * 0.08, 0, Math.PI);
+          ctx.stroke();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY, { yOffset: 0.08 });
+
+        // Wide Mexican Sombrero
+        ctx.save();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(1.8, r * 0.08);
+        // Wide curved brim
+        ctx.fillStyle = '#eab308'; // Rich straw yellow
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.35, -r * 0.42);
+        ctx.quadraticCurveTo(-r * 0.6, -r * 0.72, 0, -r * 0.70);
+        ctx.quadraticCurveTo(r * 0.6, -r * 0.72, r * 1.35, -r * 0.42);
+        ctx.quadraticCurveTo(r * 0.8, -r * 0.30, 0, -r * 0.32);
+        ctx.quadraticCurveTo(-r * 0.8, -r * 0.30, -r * 1.35, -r * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Sombrero high peaked conical crown
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.52, -r * 0.65);
+        ctx.quadraticCurveTo(-r * 0.35, -r * 1.45, 0, -r * 1.48);
+        ctx.quadraticCurveTo(r * 0.35, -r * 1.45, r * 0.52, -r * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Festive red and green embroidered headband
+        ctx.fillStyle = '#ce1126';
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.48, -r * 0.66);
+        ctx.quadraticCurveTo(0, -r * 0.62, r * 0.48, -r * 0.66);
+        ctx.lineTo(r * 0.45, -r * 0.76);
+        ctx.quadraticCurveTo(0, -r * 0.72, -r * 0.45, -r * 0.76);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = Math.max(1.4, r * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.42, -r * 0.71);
+        ctx.lineTo(r * 0.42, -r * 0.71);
+        ctx.stroke();
+        ctx.restore();
+        break;
+
+      case 'canada':
+        drawFlagCircle(ctx, r, () => {
+          // Canadian pale: Red, double White, Red
+          const redW = (r * 2) * 0.25;
+          const whiteW = (r * 2) * 0.5;
+          // Left: Red
+          ctx.fillStyle = '#d80027';
+          ctx.fillRect(-r, -r, redW, r * 2);
+          // Middle: White
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-r + redW, -r, whiteW, r * 2);
+          // Right: Red
+          ctx.fillStyle = '#d80027';
+          ctx.fillRect(-r + redW + whiteW, -r, redW, r * 2);
+
+          // Center 11-pointed Red Maple Leaf
+          ctx.fillStyle = '#d80027';
+          const leafX = 0;
+          const leafY = r * 0.05;
+          const ls = r * 0.42;
+
+          ctx.beginPath();
+          // Top central point
+          ctx.moveTo(leafX, leafY - ls);
+          // Right central lobe
+          ctx.lineTo(leafX + ls * 0.22, leafY - ls * 0.65);
+          ctx.lineTo(leafX + ls * 0.42, leafY - ls * 0.72);
+          ctx.lineTo(leafX + ls * 0.28, leafY - ls * 0.38);
+          // Right side lobe
+          ctx.lineTo(leafX + ls * 0.72, leafY - ls * 0.32);
+          ctx.lineTo(leafX + ls * 0.65, leafY - ls * 0.08);
+          ctx.lineTo(leafX + ls * 0.82, leafY + ls * 0.05);
+          ctx.lineTo(leafX + ls * 0.42, leafY + ls * 0.22);
+          // Lower right notch & stem
+          ctx.lineTo(leafX + ls * 0.32, leafY + ls * 0.48);
+          ctx.lineTo(leafX + ls * 0.08, leafY + ls * 0.45);
+          ctx.lineTo(leafX + ls * 0.05, leafY + ls * 0.85); // stem
+          ctx.lineTo(leafX - ls * 0.05, leafY + ls * 0.85);
+          ctx.lineTo(leafX - ls * 0.08, leafY + ls * 0.45);
+          // Left side lobe symmetry
+          ctx.lineTo(leafX - ls * 0.32, leafY + ls * 0.48);
+          ctx.lineTo(leafX - ls * 0.42, leafY + ls * 0.22);
+          ctx.lineTo(leafX - ls * 0.82, leafY + ls * 0.05);
+          ctx.lineTo(leafX - ls * 0.65, leafY - ls * 0.08);
+          ctx.lineTo(leafX - ls * 0.72, leafY - ls * 0.32);
+          // Left central lobe
+          ctx.lineTo(leafX - ls * 0.28, leafY - ls * 0.38);
+          ctx.lineTo(leafX - ls * 0.42, leafY - ls * 0.72);
+          ctx.lineTo(leafX - ls * 0.22, leafY - ls * 0.65);
+          ctx.closePath();
+          ctx.fill();
+        });
+        drawEyes(ctx, r, mood, lookX, lookY, { yOffset: 0.04 });
+
+        // Canadian Lumberjack / Trapper Fur Hat
+        ctx.save();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = Math.max(1.8, r * 0.08);
+        ctx.fillStyle = '#7c2d12'; // Warm brown fur crown
+
+        // Main Trapper crown
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, -r * 0.52);
+        ctx.quadraticCurveTo(-r * 0.95, -r * 1.32, 0, -r * 1.28);
+        ctx.quadraticCurveTo(r * 0.95, -r * 1.32, r * 0.85, -r * 0.52);
+        ctx.quadraticCurveTo(0, -r * 0.62, -r * 0.85, -r * 0.52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Thick fluffy front fur flap turned up
+        ctx.fillStyle = '#b45309'; // Lighter golden brown fur
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.65, -r * 0.65);
+        ctx.quadraticCurveTo(-r * 0.70, -r * 1.10, 0, -r * 1.08);
+        ctx.quadraticCurveTo(r * 0.70, -r * 1.10, r * 0.65, -r * 0.65);
+        ctx.quadraticCurveTo(0, -r * 0.52, -r * 0.65, -r * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Trapper side ear flaps with ties
+        ctx.fillStyle = '#9a3412';
+        // Left ear flap
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, -r * 0.50);
+        ctx.quadraticCurveTo(-r * 1.02, 0, -r * 0.80, r * 0.25);
+        ctx.quadraticCurveTo(-r * 0.62, 0, -r * 0.68, -r * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Right ear flap
+        ctx.beginPath();
+        ctx.moveTo(r * 0.85, -r * 0.50);
+        ctx.quadraticCurveTo(r * 1.02, 0, r * 0.80, r * 0.25);
+        ctx.quadraticCurveTo(r * 0.62, 0, r * 0.68, -r * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Ear flap hanging string ties
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = Math.max(1.4, r * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.80, r * 0.25);
+        ctx.quadraticCurveTo(-r * 0.85, r * 0.45, -r * 0.78, r * 0.55);
+        ctx.moveTo(r * 0.80, r * 0.25);
+        ctx.quadraticCurveTo(r * 0.85, r * 0.45, r * 0.78, r * 0.55);
+        ctx.stroke();
+        ctx.restore();
+        break;
+
       // === ENEMIES ===
       case 'slime_ball':
         drawFlagCircle(ctx, r, () => {
